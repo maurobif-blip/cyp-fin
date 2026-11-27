@@ -136,7 +136,7 @@ img.photo{max-width:100%;border:1px solid var(--line)}
 <script src="core.js"></script>
 <script>
 'use strict';
-var FIN_VERSION = 'beta 1.10';
+var FIN_VERSION = 'beta 1.11';
 
 /* ================= small tools ================= */
 function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
@@ -204,6 +204,45 @@ function toReview() { return V().requests.filter(function (r) { return r.status 
 /* education requests still with the Head of Department: the social reviewer sees them, read only */
 function eduWait() { return finRevParts(S.me).indexOf('S') < 0 ? [] : V().requests.filter(function (r) { return r.status === 'Review' && r.stage === 'E' && finEdu(r.section); }).sort(byPrio); }
 function eduNames() { return V().users.filter(function (x) { return x.active !== false && finRevParts(x).indexOf('E') >= 0; }).map(function (x) { return x.name; }); }
+function whereOf(r) { return finWhere(V().users, r, today()); }
+function whoText(w) { return w.who.length ? w.who.join(' or ') : 'no reviewer'; }
+function isMineReq(r) { return r.by === S.me.id || r.behalfId === S.me.id || S.me.sections.indexOf(r.section) >= 0; }
+/* for the Director and the reviewers */
+function whereText(r, w) {
+  w = w || whereOf(r);
+  if (w.place === 'review') return 'With ' + whoText(w) + ' for review';
+  if (w.place === 'later') return 'Postponed by ' + whoText(w) + ' to ' + day(w.until) + (w.note ? ': ' + w.note : '');
+  if (w.place === 'back') return 'Back with ' + byOf(r) + ' to change';
+  if (w.place === 'director') return 'With the Director';
+  if (w.place === 'next') return 'Moved to next week';
+  return '';
+}
+/* for who asked */
+function whereMine(r) {
+  var w = whereOf(r);
+  if (w.place === 'review') return 'With ' + whoText(w) + ' for review since ' + day(w.since) + '.';
+  if (w.place === 'later') return 'Postponed by ' + whoText(w) + ' to ' + day(w.until) + (w.note ? ': ' + w.note : '') + '.';
+  if (w.place === 'back') return 'Back with you since ' + day(w.since) + '.';
+  if (w.place === 'director') return 'With the Director since ' + day(w.since) + '. He decides on ' + day(nextApproval()) + '.';
+  if (w.place === 'next') return 'Moved to next week by the Director.';
+  return '';
+}
+function whereLine(r) { var w = whereOf(r); return w.place === 'done' ? '' : isMineReq(r) ? whereMine(r) : whereText(r, w) + ', since ' + day(w.since) + '.'; }
+/* every request not with the Director yet: late ones first, then the oldest */
+function trackList() {
+  return V().requests.filter(function (r) { return r.status === 'Review' || r.status === 'To revise'; }).map(function (r) { return { r: r, w: whereOf(r) }; })
+    .sort(function (a, b) { return a.w.late !== b.w.late ? (a.w.late ? -1 : 1) : b.w.days - a.w.days; });
+}
+function trackTable() {
+  var L = trackList(), late = L.filter(function (o) { return o.w.late; }).length;
+  var h = '<div class="cyp-scroll"><table class="cyp-table cyp-table--dense fin-reqs" id="dec-track"><caption>Not with you yet · ' + L.length + ' · ' + kw(sumOf(L.map(function (o) { return o.r; }))) + (late ? ' · <span class="cyp-text-danger b">' + late + ' late</span>' : '') + '</caption><thead><tr><th scope="col">Request</th><th scope="col">Where it is now</th><th scope="col" class="num">Days</th><th scope="col" class="num">Asked</th></tr></thead><tbody>';
+  if (!L.length) h += '<tr><td colspan="4">Nothing: every request is with you or decided.</td></tr>';
+  L.forEach(function (o) {
+    var r = o.r, w = o.w;
+    h += '<tr class="tap cyp-tr--link"' + lk('decOpen', r.id) + '><td><b>' + esc(r.what) + '</b><div class="s m">' + reqNo(r) + ' · ' + esc(secName(r.section)) + (finPart(r.section) === 'C' ? ' · commercial' : '') + ' · ' + esc(byOf(r)) + '</div></td><td>' + esc(whereText(r, w)) + (w.late ? ' <span class="cyp-tag cyp-tag--danger">Late</span>' : '') + '</td><td class="num' + (w.late ? ' cyp-text-danger b' : '') + '">' + w.days + '</td><td class="num">' + kw(askedOf(r)) + '</td></tr>';
+  });
+  return h + '</tbody></table></div><div class="s m">Late: more than ' + FIN_LATE_DAYS + ' days with a reviewer or back with who asked.</div>';
+}
 function notReviewed() { return V().requests.filter(function (r) { return r.status === 'Review'; }); }
 
 /* ================= what is kept on this phone ================= */
@@ -1038,6 +1077,7 @@ function reqCard(r, opt) {
     h += quoteTag(r);
     h += r.items && r.month ? '<div class="s">' + r.items.map(function (it) { return esc(LINE[it.line] ? LINE[it.line].name : it.lineName || it.line) + ' ' + money(it.amount); }).join(' · ') + '</div>' : (isRows(r) ? rowsHtml(r) : '') + reqBoxes(r);
   } else h += '<div class="s">' + (isRows(r) && r.items.length > 1 ? plural(r.items.length, 'item', 'items') + ' · ' : '') + esc(r.lineName || (r.line === 'none' ? 'Not in the budget' : r.line || 'No budget line yet')) + '</div>';
+  if (!opt.review && !opt.budget) { var wl = whereLine(r); if (wl) h += '<div class="s' + (laterOf(r) ? ' cyp-text-warn b' : '') + ' fin-where">' + esc(wl) + '</div>'; }
   if (!opt.nopill) h += '<div class="wrap">' + pill(r) + (r.emergency && !opt.band ? '<span class="cyp-tag cyp-tag--warn pill em">' + di('triangle-alert') + 'Emergency</span>' : '') + (r.status === 'Paid' && !r.receipt ? '<span class="cyp-tag cyp-tag--warn pill warn">' + di('receipt') + 'Receipt missing</span>' : '') + (r.status === 'Paid' && r.receipt ? '<span class="cyp-tag cyp-tag--ok pill ok">' + di('check') + '' + (r.receiptFile ? 'Receipt with photo' : 'Receipt added') + '</span>' : '') + (r.pending ? '<span class="cyp-tag cyp-tag--warn pill warn">' + di('triangle-alert') + 'Not sent yet</span>' : '') + '</div>';
   if (r.note && (r.status === 'Not approved' || r.status === 'Next week')) h += '<div class="s">Director: ' + esc(r.note) + '</div>';
   if (r.status === 'To revise') h += '<div class="ask">' + (r.noteBy === 'review' ? esc(r.decidedBy || 'The reviewer') : 'The Director') + ' asks to change: ' + esc(r.note) + '</div>';
@@ -1560,7 +1600,7 @@ function scrDec() {
     '<tr><th scope="row">Requests</th><td class="num">' + d.prio.P1[0] + '</td><td class="num">' + d.prio.P2[0] + '</td><td class="num">' + d.prio.P3[0] + '</td><td class="num b">' + d.list.length + '</td></tr>' +
     '<tr><th scope="row">Kwacha</th><td class="num">' + kw(d.prio.P1[1]) + '</td><td class="num">' + kw(d.prio.P2[1]) + '</td><td class="num">' + kw(d.prio.P3[1]) + '</td><td class="num b">' + kw(d.total) + '</td></tr></tbody></table></div>';
   if (canConfirm() && drafts().length) h += '<button type="button" class="cyp-btn btn" id="over-plan" data-a="planOpen">Spending plan: ' + plural(drafts().length, 'change', 'changes') + ' to confirm</button>';
-  if (nr.length) h += '<div class="s" id="dec-rev">Not reviewed yet: ' + plural(nr.length, 'request', 'requests') + ' · ' + money(sumOf(nr)) + '</div>';
+  h += trackTable();
   if (com.length) h += '<button type="button" class="cyp-btn btn" id="dec-com" data-a="decPart" data-id="C">Commercial part: ' + plural(com.length, 'request', 'requests') + ' · ' + money(sumR(com)) + goIcon() + '</button>';
   /* the four scenarios: nothing is approved here */
   var nsel = d.scen[3].list.length, cells = function (fn) { return d.scen.map(function (s) { return '<td class="num">' + fn(s) + '</td>'; }).join(''); };
@@ -1925,19 +1965,21 @@ function modal() {
       '<div class="s">Needed ' + day(r.needed) + ' · asked ' + day(r.created) + ' by ' + esc(byOf(r)) + (accAsked(r) ? ' (Reviewer, for the section)' : '') + ' · ' + plural(r.notice, 'working day', 'working days') + ' notice · ' + payText(r) + '</div>' + (r.food ? '<div class="s num">' + foodText(r) + '</div>' : '') +
       (r.emergency ? '<div class="s" style="color:var(--warn)">' + esc(r.reason) + ': ' + esc(r.why) + '</div>' : '') + (r.purpose ? '<div class="s" id="md-purpose">Why: ' + esc(r.purpose) + '</div>' : '') + (r.planned ? '<div class="s m">Planned: ' + plannedText(r.planned) + '</div>' : '') + '</div>' + (isRows(r) ? '<div class="cyp-card card" id="rq-rows">' + rowsHtml(r) + '</div>' : '') + reqBoxes(r);
     if (r.items && r.month) { h += '<div class="cyp-card card">'; r.items.forEach(function (it) { h += '<div class="row"><div>' + esc(LINE[it.line] ? LINE[it.line].name : it.lineName || it.line) + '</div><div class="num">' + money(it.amount) + '</div></div>'; }); h += '</div>'; }
-    var hist = '';
+    var hist = '', wl2 = whereLine(r);
+    if (wl2) hist += '<div class="s b" id="md-where">' + esc(wl2) + '</div>';
     if (r.revised) hist += '<div class="s">Sent again after revision, ' + when(r.revisedAt) + (r.askedNote ? '. ' + (r.askedBy ? esc(r.askedBy) : 'The Director') + ' had asked: ' + esc(r.askedNote) : '') + '</div>';
-    if (r.rev1) hist += '<div class="s">First review by ' + esc(r.rev1.by) + ', ' + when(r.rev1.at) + (r.rev1.note ? ': ' + esc(r.rev1.note) : '') + '</div>';
-    if (r.revAt) hist += '<div class="s">Reviewed by ' + esc(r.revBy) + ', ' + when(r.revAt) + (r.rec != null ? ', recommended ' + money(r.rec) : '') + (r.revNote ? ': ' + esc(r.revNote) : '') + '</div>';
+    if (r.rev1) hist += '<div class="s">First review by ' + esc(r.rev1.by) + ', ' + when(r.rev1.at) + (r.rev1.note && !finPrivate(S.me, r) ? ': ' + esc(r.rev1.note) : '') + '</div>';
+    if (r.revAt) hist += '<div class="s">Reviewed by ' + esc(r.revBy) + ', ' + when(r.revAt) + (r.rec != null ? ', recommended ' + money(r.rec) : '') + (r.revNote && !finPrivate(S.me, r) ? ': ' + esc(r.revNote) : '') + '</div>';
     if (r.asked != null) hist += '<div class="s b num" id="md-appr">Approved ' + money(r.amount) + ' of ' + money(r.asked) + ' asked</div>';
     if (r.selfRev) hist += '<div class="s">Asked by the reviewer: not reviewed by another person.</div>';
-    if (r.decidedAt) hist += '<div class="s">' + (r.status === 'Paid' || r.status === 'Approved' ? 'Approved' : r.status === 'Not approved' ? 'Not approved' : r.status === 'To revise' ? 'Sent back to revise' : 'Moved to next week') + ' by ' + esc(r.decidedBy) + ', ' + when(r.decidedAt) + (r.note ? ': ' + esc(r.note) : '') + '</div>';
+    if (r.decidedAt) hist += '<div class="s">' + (r.status === 'Paid' || r.status === 'Approved' ? 'Approved' : r.status === 'Not approved' ? 'Not approved' : r.status === 'To revise' ? 'Sent back to revise' : 'Moved to next week') + ' by ' + esc(r.decidedBy) + (r.skipRev ? ', without the review' : '') + ', ' + when(r.decidedAt) + (r.note ? ': ' + esc(r.note) : '') + '</div>';
     if (r.status === 'Approved' && r.payOn) hist += '<div class="s b good">Will be paid on ' + day(r.payOn) + '</div>';
     if (r.parts && r.parts.length > 1) hist += '<div class="s num">Needed in ' + r.parts.length + ' parts: ' + r.parts.map(function (p) { return day(p.date) + ' ' + money(p.amount); }).join(' · ') + '</div>';
     paysOf(r).forEach(function (p) { hist += '<div class="s num">Paid ' + money(p.amount) + ' by ' + esc(p.by) + ', ' + day(p.date) + ', ' + (p.pay === 'cash' ? 'cash' : 'bank or mobile money') + '</div>'; });
     if (r.closed) hist += '<div class="s num">Closed. Not paid: ' + money(restOf(r)) + '</div>';
     if (r.receipt) hist += '<div class="s">Receipt added by ' + esc(r.receiptBy) + ', ' + when(r.receiptAt) + (r.spent != null ? ' · spent ' + money(r.spent) + (r.amount - r.spent > 0 ? ' · not spent ' + money(Math.round((r.amount - r.spent) * 100) / 100) : '') : '') + '</div>';
     if (hist) h += '<div class="cyp-card card">' + hist + '</div>';
+    h += '<button type="button" class="cyp-btn btn" id="md-hist" data-a="rvHist" data-id="' + esc(r.id) + '">History of the request</button>';
     if (x.pdf) h += '<a class="cyp-btn btn" id="md-pdf" href="' + x.pdf + '" download="' + esc(reqNo(r)) + '-document.pdf" target="_blank" rel="noopener">' + di('file-text') + 'Open the PDF</a>';
     if (x.img) h += '<img class="photo" alt="Photo" src="' + x.img + '" data-a="viewOpen"><button type="button" class="cyp-btn btn" data-a="viewOpen">Open the photo bigger</button>';
     if (x.wait) h += '<div class="s m">' + esc(x.wait) + '</div>';
@@ -1959,7 +2001,7 @@ function modal() {
     var hr = finFind(V().requests, x.id); if (!hr) { S.ui.modal = null; return ''; }
     h += '<h1>History of ' + reqNo(hr) + '</h1>';
     if ((hr.versions || []).length) h += '<div class="cyp-scroll"><table class="cyp-table cyp-table--dense fin-reqs" id="hi-ver"><caption>Earlier versions sent by who asked</caption><thead><tr><th scope="col">Sent</th><th scope="col">Request</th><th scope="col" class="num">Amount</th></tr></thead><tbody>' + hr.versions.map(function (v2) { return '<tr><td>' + day(dayOf(v2.at)) + '</td><td>' + esc(v2.what) + (v2.items ? '<div class="s m">' + v2.items.map(function (it) { return esc(it.what) + ' ' + kw(it.qty) + ' at ' + kw(it.price); }).join(' · ') + '</div>' : '') + '</td><td class="num">' + kw(v2.amount) + '</td></tr>'; }).join('') + '</tbody></table></div>';
-    h += '<div class="cyp-scroll"><table class="cyp-table cyp-table--dense fin-reqs" id="hi-trail"><caption>Steps</caption><thead><tr><th scope="col">When</th><th scope="col">Who</th><th scope="col">What</th></tr></thead><tbody>' + ((hr.trail || []).length ? hr.trail.slice().reverse().map(function (s2) { return '<tr><td>' + when(s2.at) + '</td><td>' + esc(s2.by) + '</td><td>' + esc(s2.what) + (s2.detail ? '<div class="s m">' + esc(s2.detail) + '</div>' : '') + '</td></tr>'; }).join('') : '<tr><td colspan="3">Steps are kept from 25 Nov 2026.</td></tr>') + '</tbody></table></div>' + close;
+    h += '<div class="cyp-scroll"><table class="cyp-table cyp-table--dense fin-reqs" id="hi-trail"><caption>Steps</caption><thead><tr><th scope="col">When</th><th scope="col">Who</th><th scope="col">What</th></tr></thead><tbody>' + ((hr.trail || []).length ? hr.trail.slice().reverse().map(function (s2) { return '<tr><td>' + when(s2.at) + '</td><td>' + esc(s2.by) + '</td><td>' + esc(s2.what) + (s2.detail && !(finPrivate(S.me, hr) && FIN_PRIVATE_STEPS.indexOf(s2.what) >= 0) ? '<div class="s m">' + esc(s2.detail) + '</div>' : '') + '</td></tr>'; }).join('') : '<tr><td colspan="3">Steps are kept from 25 Nov 2026.</td></tr>') + '</tbody></table></div>' + close;
   }
   if (x.type === 'rvsee') {
     var sr = finFind(V().requests, x.id); if (!sr) { S.ui.modal = null; return ''; }
@@ -1983,8 +2025,10 @@ function modal() {
   }
   if (x.type === 'dec') {
     var dr = finFind(V().requests, x.id); if (!dr) { S.ui.modal = null; return ''; }
-    var dcan = S.me.role === 'director' && (dr.status === 'Waiting' || dr.status === 'Next week');
-    h += '<div class="row"><h1>' + reqNo(dr) + '</h1>' + pill(dr) + '</div><div class="b">' + esc(dr.what) + '</div><table class="cyp-table" id="dc-kv"><tbody>' +
+    var dskip = dr.status === 'Review' && dr.noteBy !== 'director', dcan = S.me.role === 'director' && (dr.status === 'Waiting' || dr.status === 'Next week' || dskip), dw = whereOf(dr);
+    h += '<div class="row"><h1>' + reqNo(dr) + '</h1>' + pill(dr) + '</div><div class="b">' + esc(dr.what) + '</div>' +
+      (dw.place !== 'done' ? '<div class="s' + (dw.late ? ' cyp-text-danger b' : '') + '" id="dc-where">' + esc(whereText(dr, dw)) + ', since ' + day(dw.since) + ' · ' + plural(dw.days, 'day', 'days') + (dw.late ? ' · late' : '') + '</div>' : '') +
+      (dskip && dcan ? '<div class="cyp-note cyp-note--warn" id="dc-skip" role="status">Not reviewed yet. If you decide now, the review is skipped.</div>' : '') + '<table class="cyp-table" id="dc-kv"><tbody>' +
       kvRow('Department', esc(secName(dr.section)) + (finPart(dr.section) === 'C' ? ' · commercial' : '')) + kvRow('Asked by', esc(byOf(dr)) + ', ' + day(dr.created)) + kvRow('Needed', day(dr.needed) + ' · ' + payText(dr)) +
       (dr.rev1 ? kvRow('First review', esc(dr.rev1.by) + ', ' + day(dayOf(dr.rev1.at)) + (dr.rev1.just ? '. ' + esc(dr.rev1.just) : '') + (dr.rev1.note ? '. ' + esc(dr.rev1.note) : '')) : '') + kvRow('Priority', esc(dr.prio || '–')) + kvRow('Nature', natureOf(dr) + (dr.emergency ? '<div class="s m">Short notice: ' + esc(dr.reason) + (dr.why ? ', ' + esc(dr.why) : '') + '</div>' : '')) + (dr.revBy ? kvRow('Advice', dr.revRec === 'no' ? '<span class="cyp-text-danger b">Do not approve</span>' : 'Approve') : '') + (dr.revJust ? kvRow('Justification', esc(dr.revJust)) : '') + (dr.rvItems ? kvRow('Recommended items', dr.items.map(function (it, i) { return esc(it.what) + ' ' + kw(dr.rvItems[i].qty) + ' at ' + kw(dr.rvItems[i].price); }).join(' · ')) : '') + (dr.grp ? kvRow('Same need', esc(dr.grp.name)) : '') +
       (dr.food ? kvRow('Food', foodText(dr)) : '') + (dr.parts && dr.parts.length > 1 ? kvRow('Parts', 'In ' + dr.parts.length + ' parts, from ' + day(dr.parts[0].date) + ' to ' + day(dr.parts[dr.parts.length - 1].date)) : '') +
@@ -1997,8 +2041,8 @@ function modal() {
     if (dr.items && dr.month) h += '<div class="s" id="dc-lines">' + dr.items.map(function (it) { return esc(LINE[it.line] ? LINE[it.line].name : it.lineName || it.line) + ' ' + money(it.amount); }).join(' · ') + '</div>';
     h += reqBoxes(dr) + quoteTag(dr) + '<button type="button" class="cyp-btn btn" data-a="openReq" data-id="' + esc(dr.id) + '">Open the whole request</button>';
     if (dcan) h += mField('Approve, in Kwacha', 'dc-amt', 'amt', 'number', 'min="0" step="0.01" inputmode="decimal"') + err +
-      '<div class="btns"><button type="button" class="cyp-btn cyp-btn--primary btn pri" id="dc-ok" data-a="decApprove">Approve</button><button type="button" class="cyp-btn btn" data-a="decNote" data-id="Next week">Next week</button>' +
-      (dr.revAt && dr.items ? '<button type="button" class="cyp-btn btn" id="dc-rev" data-a="decNote" data-id="Review">Back to the Reviewer</button>' : '') +
+      '<div class="btns"><button type="button" class="cyp-btn cyp-btn--primary btn pri" id="dc-ok" data-a="decApprove">Approve</button>' + (dskip ? '' : '<button type="button" class="cyp-btn btn" data-a="decNote" data-id="Next week">Next week</button>') +
+      (dr.revAt && dr.items && !dskip ? '<button type="button" class="cyp-btn btn" id="dc-rev" data-a="decNote" data-id="Review">Back to the Reviewer</button>' : '') +
       '<button type="button" class="cyp-btn btn" data-a="decNote" data-id="To revise">Ask to revise</button><button type="button" class="cyp-btn cyp-btn--no btn" data-a="decNote" data-id="Not approved">No</button></div>';
     h += close;
   }
