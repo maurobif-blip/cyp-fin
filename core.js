@@ -103,6 +103,38 @@ function finFind(list, id) { for (var i = 0; i < list.length; i++) if (list[i].i
 function finHasSection(u, code) { return (u.sections || []).indexOf(code) >= 0; }
 function finSeesAll(u) { return u.role === 'director' || u.role === 'accountant' || u.role === 'viewer' || !!u.admin; }
 function finSeesRequest(u, r) { return finSeesAll(u) || finHasSection(u, r.section) || r.by === u.id || r.behalfId === u.id || finReviews(u, r.section); }
+/* steps whose detail is the reviewers' or the Director's note between them: who asked does not get it */
+var FIN_PRIVATE_STEPS = ['Reviewed', 'Reviewed by the education office', 'Taken back by the reviewer', 'Sent back to the reviewer', 'Review draft'];
+function finPrivate(u, r) { return !(finSeesAll(u) || finReviews(u, r.section) || (r.stage && finRevParts(u).indexOf(r.stage) >= 0)); }
+/* the copy of a request for who asked: no justification, comments or drafts of the review */
+function finForUser(u, r) {
+  if (!finPrivate(u, r)) return r;
+  var c = {}, k;
+  for (k in r) if (Object.prototype.hasOwnProperty.call(r, k) && ['revJust', 'revNote', 'rvDraft', 'rev1'].indexOf(k) < 0) c[k] = r[k];
+  if (r.noteBy === 'director' && r.status === 'Review') c.note = '';
+  if (r.trail) c.trail = r.trail.map(function (x) { return FIN_PRIVATE_STEPS.indexOf(x.what) >= 0 ? { at: x.at, by: x.by, what: x.what, detail: '' } : x; });
+  return c;
+}
+/* where a request is now, since when, and if it waits too long (more than 7 days with a reviewer or back with who asked) */
+var FIN_LATE_DAYS = 7;
+function finWhere(users, r, today) {
+  function last(names, dflt) { var t = r.trail || [], i; for (i = t.length - 1; i >= 0; i--) if (names.indexOf(t[i].what) >= 0) return String(t[i].at).slice(0, 10); return String(dflt || r.received || r.created || today).slice(0, 10); }
+  function revs() {
+    var out = [], i, x;
+    for (i = 0; i < users.length; i++) { x = users[i]; if (x.active === false || x.deleted || x.id === r.by) continue; if (r.stage ? finRevParts(x).indexOf(r.stage) >= 0 : finFinal(x, r.section)) out.push(x.name); }
+    return out;
+  }
+  var w = { place: '', who: [], since: '', until: '', note: '' };
+  if (r.status === 'Review') {
+    w.place = r.revLater && r.revLater > today ? 'later' : 'review'; w.who = revs(); w.until = w.place === 'later' ? r.revLater : ''; w.note = w.place === 'later' ? (r.revLaterNote || '') : '';
+    w.since = last(['New request, to review', 'New request', 'Sent again after revision', 'Sent back to the reviewer', 'Taken back by the reviewer', 'Decision undone']);
+  } else if (r.status === 'To revise') { w.place = 'back'; w.since = last(['Sent back by the reviewer', 'To revise'], r.decidedAt); }
+  else if (r.status === 'Waiting' || r.status === 'Next week') { w.place = r.status === 'Next week' ? 'next' : 'director'; w.since = last(['Reviewed', 'New request', 'Next week', 'Decision undone'], r.revAt || r.received); }
+  else { w.place = 'done'; w.since = String(r.decidedAt || r.received || r.created || today).slice(0, 10); }
+  w.days = Math.max(0, finDayNum(today) - finDayNum(w.since));
+  w.late = (w.place === 'review' || w.place === 'later' || w.place === 'back') && w.days > FIN_LATE_DAYS;
+  return w;
+}
 /* a Section head with no department set on the person asks for any department and says which one on the request */
 function finCanAskFor(u, code) { return finHasSection(u, code) || u.role === 'accountant' || (u.role === 'head' && !(u.sections || []).length); }
 /* the dates of the agenda are kept by the Accountant, the Director and the administrator; a section head sees them and asks */
@@ -594,7 +626,9 @@ function finApply(db, u, op, nowIso, store, info) {
   }
   if (t === 'decide') {
     if (u.role !== 'director') return fail('role');
-    if (r.status === 'Review') return fail('status');
+    /* a request still with a reviewer: the Director can decide it himself, and the review is skipped */
+    var skip = r.status === 'Review' && r.noteBy !== 'director';
+    if (r.status === 'Review' && (!skip || ['Approved', 'To revise', 'Not approved'].indexOf(d.status) < 0)) return fail('status');
     if (['Approved', 'Next week', 'Not approved', 'Waiting', 'To revise', 'Review'].indexOf(d.status) < 0) return fail('fields');
     if (r.status === 'Paid' || r.status === 'Cancelled') return fail('status');
     if (r.pays && r.pays.length) return fail('status');      /* a part is already paid: the decision stays */
@@ -608,11 +642,14 @@ function finApply(db, u, op, nowIso, store, info) {
     }
     finRestore(r);
     if (appr !== null) finLower(r, appr);
-    r.status = d.status; r.note = finText(d.note, 200); r.noteBy = d.status === 'Review' ? 'director' : '';
-    if (d.status !== 'Approved') r.payOn = '';
+    var undoSkip = d.status === 'Waiting' && !!r.skipRev, nst = undoSkip ? 'Review' : d.status;      /* Undo of a decision without the review: back to the reviewer */
+    if (skip) { r.skipRev = { stage: r.stage || '', at: nowIso }; delete r.stage; delete r.revLater; delete r.revLaterNote; }
+    if (undoSkip) { if (r.skipRev.stage) r.stage = r.skipRev.stage; delete r.skipRev; }
+    r.status = nst; r.note = finText(d.note, 200); r.noteBy = nst === 'Review' && !undoSkip ? 'director' : '';
+    if (nst !== 'Approved') r.payOn = '';
     r.decidedBy = d.status === 'Waiting' ? '' : u.name; r.decidedAt = d.status === 'Waiting' ? '' : nowIso;
-    r.week = d.status === 'Approved' ? finWeekKey(today) : '';
-    touched(r, d.status === 'Waiting' ? 'Decision undone' : d.status === 'Review' ? 'Sent back to the reviewer' : d.status, (r.asked != null ? 'K' + r.amount + ' of K' + r.asked + (r.note ? '. ' : '') : '') + r.note);
+    r.week = nst === 'Approved' ? finWeekKey(today) : '';
+    touched(r, d.status === 'Waiting' ? 'Decision undone' : nst === 'Review' ? 'Sent back to the reviewer' : skip ? nst + ' without the review' : nst, (r.asked != null ? 'K' + r.amount + ' of K' + r.asked + (r.note ? '. ' : '') : '') + r.note);
     return { ok: true };
   }
   /* the section changes a request the Director sent back, and it goes to the Director again */
@@ -799,7 +836,7 @@ function finHandle(req, store) {
   if (full) since = 0;
   out.users = []; out.requests = []; out.deadlines = []; out.comments = [];
   for (i = 0; i < db.users.length; i++) if ((db.users[i].rev || 0) > since) out.users.push(finPublicUser(db.users[i]));
-  for (i = 0; i < db.requests.length; i++) if (db.requests[i].rev > since && finSeesRequest(u, db.requests[i])) out.requests.push(db.requests[i]);
+  for (i = 0; i < db.requests.length; i++) if (db.requests[i].rev > since && finSeesRequest(u, db.requests[i])) out.requests.push(finForUser(u, db.requests[i]));
   for (i = 0; i < db.deadlines.length; i++) if (db.deadlines[i].rev > since && (finSeesAll(u) || finHasSection(u, db.deadlines[i].section))) out.deadlines.push(db.deadlines[i]);
   /* the administrator reads all the comments; the others get back their own */
   for (i = 0; i < db.comments.length; i++) if (db.comments[i].rev > since && (u.admin || db.comments[i].by === u.id)) out.comments.push(db.comments[i]);
@@ -807,4 +844,4 @@ function finHandle(req, store) {
   return out;
 }
 
-if (typeof module !== 'undefined') module.exports = { finRoute: finRoute, FIN_EDU: FIN_EDU, finEdu: finEdu, finFinal: finFinal, finCanRev: finCanRev, finRecItems: finRecItems, finPubSettings: finPubSettings, finPlanned: finPlanned, finPart: finPart, finRevParts: finRevParts, finReviews: finReviews, finPaid: finPaid, finHandle: finHandle, finApply: finApply, finNewDb: finNewDb, finWorkDays: finWorkDays, finAskBy: finAskBy, finWeekKey: finWeekKey, finToday: finToday, finAddDays: finAddDays, finAddMonth: finAddMonth };
+if (typeof module !== 'undefined') module.exports = { finWhere: finWhere, finForUser: finForUser, finPrivate: finPrivate, FIN_PRIVATE_STEPS: FIN_PRIVATE_STEPS, FIN_LATE_DAYS: FIN_LATE_DAYS, finRoute: finRoute, FIN_EDU: FIN_EDU, finEdu: finEdu, finFinal: finFinal, finCanRev: finCanRev, finRecItems: finRecItems, finPubSettings: finPubSettings, finPlanned: finPlanned, finPart: finPart, finRevParts: finRevParts, finReviews: finReviews, finPaid: finPaid, finHandle: finHandle, finApply: finApply, finNewDb: finNewDb, finWorkDays: finWorkDays, finAskBy: finAskBy, finWeekKey: finWeekKey, finToday: finToday, finAddDays: finAddDays, finAddMonth: finAddMonth };
