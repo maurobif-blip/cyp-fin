@@ -178,7 +178,20 @@ var FIN_ANSWERED = [
   ['answered in beta 1.10', 'Christoph', 'In all the screens make an option', '2026-11-24T00:00:00.000Z', '2026-11-26T00:00:00.000Z'],
   ['answered in beta 1.10', 'Christoph', 'The box to enter the date', '2026-11-24T00:00:00.000Z', '2026-11-26T00:00:00.000Z'],
   ['answered in beta 1.10', 'Christoph', 'Take out the budget breakdown', '2026-11-24T00:00:00.000Z', '2026-11-26T00:00:00.000Z'],
-  ['answered in beta 1.10', 'Ana', 'Can you put the', '2026-11-24T00:00:00.000Z', '2026-11-26T00:00:00.000Z']
+  ['answered in beta 1.10', 'Ana', 'Can you put the', '2026-11-24T00:00:00.000Z', '2026-11-26T00:00:00.000Z'],
+  ['answered in beta 1.12', 'Clement', 'This page is also very confusing', '2026-11-25T00:00:00.000Z', '2026-12-01T00:00:00.000Z'],
+  ['answered in beta 1.12', 'Clement', 'I feel justification and comments', '2026-11-25T00:00:00.000Z', '2026-12-01T00:00:00.000Z'],
+  ['answered in beta 1.12', 'Stefano Maradini', 'Stefano/Director can put an emergency', '2026-11-25T00:00:00.000Z', '2026-12-01T00:00:00.000Z'],
+  ['answered in beta 1.12', 'Stefano Maradini', 'There should be an indication of the week', '2026-11-25T00:00:00.000Z', '2026-12-01T00:00:00.000Z'],
+  ['answered in beta 1.12', 'Stefano Maradini', 'Add a column with the day', '2026-11-25T00:00:00.000Z', '2026-12-01T00:00:00.000Z'],
+  ['answered in beta 1.12', 'Stefano Maradini', 'add a columns for the number', '2026-11-25T00:00:00.000Z', '2026-12-01T00:00:00.000Z'],
+  ['answered in beta 1.12', 'Stefano Maradini', 'In generall this page has too much', '2026-11-25T00:00:00.000Z', '2026-12-01T00:00:00.000Z'],
+  ['answered in beta 1.12', 'Mauro Bifulco', 'Can we add a sepereation', '2026-11-25T00:00:00.000Z', '2026-12-01T00:00:00.000Z'],
+  ['answered in beta 1.12', 'Mauro Bifulco', 'When editing the profile', '2026-11-25T00:00:00.000Z', '2026-12-01T00:00:00.000Z'],
+  ['answered in beta 1.12', 'Mauro Bifulco', 'Instead of Head of section', '2026-11-25T00:00:00.000Z', '2026-12-01T00:00:00.000Z'],
+  ['answered in beta 1.12', 'Mauro Bifulco', 'What does left represent', '2026-11-25T00:00:00.000Z', '2026-12-01T00:00:00.000Z'],
+  ['answered in beta 1.12', 'Vadia', 'even If i didn', '2026-11-25T00:00:00.000Z', '2026-12-01T00:00:00.000Z'],
+  ['answered in beta 1.12', 'Vadia', 'put again the sing out', '2026-11-25T00:00:00.000Z', '2026-12-01T00:00:00.000Z']
 ];
 function finAnswer(db, nowIso) {
   var out = [], cs = db.comments || [], i, j;
@@ -291,7 +304,7 @@ function finApply(db, u, op, nowIso, store, info) {
 
   if (t === 'req_new') {
     /* why the money is needed and whether it was planned: asked on the form of 24/11 (beta 1.5); both optional here */
-    if (!finCanAskFor(u, d.section)) return fail('section');
+    if (!finCanAskFor(u, d.section) && !(d.now && u.role === 'director' && /^[A-Z]{3}$/.test(String(d.section)))) return fail('section');
     if (!d.id || finFind(db.requests, d.id)) return fail('id');
     var what = finText(d.what, 160), amount = Number(d.amount), bundle = null, month = '', ppl = 0, toRev = false;
     if (d.items && !d.month) {
@@ -323,6 +336,9 @@ function finApply(db, u, op, nowIso, store, info) {
     /* a planned expense sent by the management is known from the plan: it is not an Emergency */
     var planKey = finText(d.plan, 60);
     if (planKey && (u.role === 'accountant' || u.role === 'director')) emergency = false;
+    /* the Director's emergency request: approved as it is sent, no review (Stefano, 30/11) */
+    var now = !!d.now && u.role === 'director';
+    if (now) { if (toRev || !finText(d.why)) return fail('reason'); emergency = true; d.reason = 'Emergency by the Director'; }
     if (emergency && (!finText(d.reason) || !finText(d.why))) return fail('reason');
     db.seq++;
     r = { id: String(d.id), no: 'R' + ('000' + db.seq).slice(-4), section: String(d.section), what: what, amount: Math.round(amount * 100) / 100,
@@ -331,10 +347,11 @@ function finApply(db, u, op, nowIso, store, info) {
       by: u.id, byName: u.name, byRole: u.role, status: toRev ? 'Review' : 'Waiting', selfRev: !toRev && finReviewOn(s) && finFinal(u, d.section) && !planKey, decidedBy: '', decidedAt: '', note: '', week: '', paidBy: '', paidAt: '',
       receipt: false, receiptBy: '', receiptAt: '', quoteFile: saveFile(d.photo, 'quotation-' + d.id), receiptFile: '', deadline: d.deadline ? String(d.deadline) : '', plan: planKey, month: month, people: ppl, items: bundle ? bundle.items : null, food: food || null, parts: bundle ? null : finParts(d.parts, Math.round(amount * 100) / 100) };
     if (toRev) { var st0 = finRoute(db.users, u, r.section); if (st0) r.stage = st0; }
+    if (now) { r.status = 'Approved'; r.selfRev = false; r.decidedBy = u.name; r.decidedAt = nowIso; r.week = finWeekKey(today); }
     /* a reviewer asks on behalf of a section head (Mulenga, 25/11): the head sees it as his; the review follows who typed it */
     if (d.behalf && u.role === 'accountant') { var bh = finFind(db.users, String(d.behalf)); if (bh && bh.role === 'head' && bh.active !== false) { r.behalf = bh.name; r.behalfId = bh.id; } }
     db.requests.push(r);
-    touched(r, toRev ? 'New request, to review' : 'New request', what + ' K' + r.amount + (emergency ? ' EMERGENCY' : ''));
+    touched(r, now ? 'Emergency approved by the Director' : toRev ? 'New request, to review' : 'New request', what + ' K' + r.amount + (emergency ? ' EMERGENCY' : ''));
     if (r.deadline) {
       x = finFind(db.deadlines, r.deadline);
       if (x && !x.deleted) { if (x.repeat === 'monthly') x.date = finAddMonth(x.date); else x.asked = r.id; bump(x); }
