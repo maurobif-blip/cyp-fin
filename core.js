@@ -2,6 +2,8 @@
    The same text runs in three places: inside the Google script (Code.gs), inside the app
    (to show a change at once and to work on one phone without a database), and in the tests.
    It never talks to Google directly: everything it needs comes through "store". */
+/* the nature the reviewer gives a request: Normal is shown as Routine; Emergency added for Clement, 1/12 */
+var FIN_NATURES = ['Normal', 'Exceptional', 'Emergency'];
 var FIN_STATUSES = ['Review', 'Waiting', 'To revise', 'Approved', 'Next week', 'Not approved', 'Paid', 'Cancelled'];
 var FIN_ROLES = ['head', 'director', 'accountant', 'viewer'];
 var FIN_TZ_MINUTES = 120; /* Zambia, UTC+2 */
@@ -17,14 +19,20 @@ var FIN_EDU = ['LUI', 'NKW', 'CSC', 'MIN', 'UCC', 'FAM', 'SCH', 'MEC', 'COM', 'C
 function finEdu(code) { return FIN_EDU.indexOf(String(code)) >= 0; }
 /* the reviewer who sends the department's requests to the Director */
 function finFinal(u, code) { return finRevParts(u).indexOf(finPart(code)) >= 0; }
-/* reviews the department at one of the two steps */
-function finReviews(u, code) { return finFinal(u, code) || (finRevParts(u).indexOf('E') >= 0 && finEdu(code)); }
+/* reviews the department at one of the two steps, or the department is sent straight to this reviewer */
+function finReviews(u, code) { return finFinal(u, code) || (finRevParts(u).indexOf('E') >= 0 && finEdu(code)) || (u.revDepts || []).indexOf(String(code)) >= 0; }
+/* the reviewer a department is sent to, set on the reviewer's profile (Mauro, 1/12): one reviewer for each department */
+function finAssigned(users, code, exceptId) {
+  for (var i = 0; i < users.length; i++) { var x = users[i]; if (x.active !== false && !x.deleted && x.id !== exceptId && finRevParts(x).length && (x.revDepts || []).indexOf(String(code)) >= 0) return x; }
+  return null;
+}
 /* can review this request now: the stage names the part whose reviewer has it (E education, S social, C commercial);
    requests saved before the stages go to the reviewer of the department's part */
 function finCanRev(u, r) { if (r.by === u.id) return false; if (r.stage) return finRevParts(u).indexOf(r.stage) >= 0; return finFinal(u, r.section); }
 /* who reviews a new request (Mauro, 25/11). Nobody reviews his own request: Mulenga's requests go to Chiwele, Chiwele's to
-   Mulenga, the education reviewer's to the social reviewer. A requester goes to the reviewer set on him (Social, Commercial,
-   Education), or else by department: education departments to the education reviewer, the others to their part.
+   Mulenga, the education reviewer's to the social reviewer. Then the department goes to the reviewer it is set on (Mauro, 1/12).
+   A department set on nobody goes to the reviewer set on the requester (Social, Commercial, Education), or else by department:
+   education departments to the education reviewer, the others to their part.
    Education is reviewed in two steps: the education reviewer, then the social reviewer. '' = nobody: the old rule */
 function finRoute(users, u, code) {
   var p = finRevParts(u), has = function (part) { for (var i = 0; i < users.length; i++) { var x = users[i]; if (x.active !== false && x.id !== u.id && finRevParts(x).indexOf(part) >= 0) return true; } return false; };
@@ -32,6 +40,8 @@ function finRoute(users, u, code) {
   if (s && c) return '';
   if (s || c) return has(s ? 'C' : 'S') ? (s ? 'C' : 'S') : '';
   if (p.indexOf('E') >= 0) return has('S') ? 'S' : '';
+  var a = finAssigned(users, code, u.id);
+  if (a) { var ap = finRevParts(a), nat = finEdu(code) ? 'E' : finPart(code); return ap.indexOf(nat) >= 0 ? nat : ap[0]; }
   var w = ['S', 'C', 'E'].indexOf(u.revBy) >= 0 ? u.revBy : finEdu(code) ? 'E' : finPart(code);
   if (w === 'E' && !has('E')) w = 'S';
   return has(w) ? w : '';
@@ -97,7 +107,7 @@ function finLower(r, a) {
   r.amount = a;
 }
 function finPublicUser(u) {
-  return { id: u.id, name: u.name, title: u.title || '', role: u.role, sections: u.sections || [], reviews: u.reviews || [], revBy: u.revBy || '', deleted: !!u.deleted, admin: !!u.admin, active: u.active !== false, salt: u.salt, rev: u.rev || 0 };
+  return { id: u.id, name: u.name, title: u.title || '', role: u.role, sections: u.sections || [], reviews: u.reviews || [], revBy: u.revBy || '', revDepts: u.revDepts || [], deleted: !!u.deleted, admin: !!u.admin, active: u.active !== false, salt: u.salt, rev: u.rev || 0 };
 }
 function finFind(list, id) { for (var i = 0; i < list.length; i++) if (list[i].id === id) return list[i]; return null; }
 function finHasSection(u, code) { return (u.sections || []).indexOf(code) >= 0; }
@@ -205,7 +215,21 @@ var FIN_ANSWERED = [
   ['answered in beta 1.13', 'Mauro Bifulco', 'istead of opening the whole request', '2026-11-30T00:00:00.000Z', '2026-12-03T00:00:00.000Z'],
   ['answered in beta 1.13', 'Mauro Bifulco', 'This has to be clearer', '2026-11-30T00:00:00.000Z', '2026-12-03T00:00:00.000Z'],
   ['answered in beta 1.13', 'Mauro Bifulco', 'put a filter on the request category', '2026-11-30T00:00:00.000Z', '2026-12-03T00:00:00.000Z'],
-  ['answered in beta 1.13', 'Mauro Bifulco', 'The director should be able to revise', '2026-11-30T00:00:00.000Z', '2026-12-03T00:00:00.000Z']
+  ['answered in beta 1.13', 'Mauro Bifulco', 'The director should be able to revise', '2026-11-30T00:00:00.000Z', '2026-12-03T00:00:00.000Z'],
+  ['answered in beta 1.14', 'Mauro Bifulco', 'When deciding the role of the reviwer', '2026-12-01T00:00:00.000Z', '2026-12-05T00:00:00.000Z'],
+  ['answered in beta 1.14', 'Vadia', 'Delete this part of reviwed', '2026-12-01T00:00:00.000Z', '2026-12-05T00:00:00.000Z'],
+  ['answered in beta 1.14', 'Clement', 'It would be interesting to help make', '2026-12-01T00:00:00.000Z', '2026-12-05T00:00:00.000Z'],
+  ['answered in beta 1.14', 'Clement', 'I think there should be another category', '2026-12-01T00:00:00.000Z', '2026-12-05T00:00:00.000Z'],
+  ['answered in beta 1.14', 'Clement', 'Make the visual coherent and aligned', '2026-12-01T00:00:00.000Z', '2026-12-05T00:00:00.000Z'],
+  ['answered in beta 1.14', 'Clement', 'There should also be a history of the reviewed', '2026-12-01T00:00:00.000Z', '2026-12-05T00:00:00.000Z'],
+  ['answered in beta 1.14', 'Clement', 'The reviwer of the social part should also have', '2026-12-01T00:00:00.000Z', '2026-12-05T00:00:00.000Z'],
+  ['answered in beta 1.14', 'Christopher Mulenga', 'Take out this option of linking requests', '2026-12-01T00:00:00.000Z', '2026-12-05T00:00:00.000Z'],
+  ['answered in beta 1.14', 'Christopher Mulenga', 'The reviewer doesn', '2026-12-01T00:00:00.000Z', '2026-12-05T00:00:00.000Z'],
+  ['answered in beta 1.14', 'Stefano Maradini', 'Nice but can be even more clear visually', '2026-12-01T00:00:00.000Z', '2026-12-05T00:00:00.000Z'],
+  ['answered in beta 1.14', 'Stefano Maradini', 'Back to reviwer, and ask to revise is the same', '2026-12-01T00:00:00.000Z', '2026-12-05T00:00:00.000Z'],
+  ['answered in beta 1.14', 'Stefano Maradini', 'This page should be only of Weekly decisions', '2026-12-01T00:00:00.000Z', '2026-12-05T00:00:00.000Z'],
+  ['answered in beta 1.14', 'Stefano Maradini', 'For the whole app whenever there is a page', '2026-12-01T00:00:00.000Z', '2026-12-05T00:00:00.000Z'],
+  ['answered in beta 1.14', 'Clement', 'it', '2026-12-01T09:05:00.000Z', '2026-12-01T09:12:00.000Z']
 ];
 function finAnswer(db, nowIso) {
   var out = [], cs = db.comments || [], i, j;
@@ -528,7 +552,15 @@ function finApply(db, u, op, nowIso, store, info) {
     }
     x.name = nm; x.title = finText(d.title, 40); x.role = d.role; x.sections = (d.sections || []).map(String); x.reviews = (d.reviews || []).map(String).filter(function (p) { return p === 'S' || p === 'C' || p === 'E'; }); x.admin = !!d.admin; x.revBy = x.role === 'head' && ['S', 'C', 'E'].indexOf(d.revBy) >= 0 ? d.revBy : ''; x.active = d.active !== false && !d.deleted; if (d.deleted) x.deleted = true; else delete x.deleted;
     if (d.salt && d.cred) { x.salt = String(d.salt); x.cred = String(d.cred); x.fails = 0; x.lockUntil = ''; }
-    bump(x); audit(d.deleted ? 'Person deleted' : 'Person saved', nm + ' (' + x.role + ')');
+    /* the departments sent straight to a reviewer: one reviewer for each department, so a department ticked here leaves the others */
+    var rd = []; (d.revDepts || []).slice(0, 80).forEach(function (c) { c = String(c); if (/^[A-Z]{3}$/.test(c) && rd.indexOf(c) < 0) rd.push(c); });
+    x.revDepts = x.reviews.length && x.active ? rd : [];
+    if (x.revDepts.length) for (var oi = 0; oi < db.users.length; oi++) {
+      var ou = db.users[oi]; if (ou === x || !(ou.revDepts || []).length) continue;
+      var kept = ou.revDepts.filter(function (c) { return x.revDepts.indexOf(c) < 0; });
+      if (kept.length !== ou.revDepts.length) { audit('Departments moved', ou.revDepts.filter(function (c) { return kept.indexOf(c) < 0; }).join(', ') + ': from ' + ou.name + ' to ' + nm); ou.revDepts = kept; bump(ou); }
+    }
+    bump(x); audit(d.deleted ? 'Person deleted' : 'Person saved', nm + ' (' + x.role + ')' + (x.revDepts.length ? ', reviews ' + x.revDepts.join(', ') : ''));
     return { ok: true };
   }
   if (t === 'pin') {
@@ -606,7 +638,7 @@ function finApply(db, u, op, nowIso, store, info) {
     if (!finCanRev(u, r)) return fail('role');
     if (d.draft) {
       var dr0 = d.draft;
-      r.rvDraft = { lines: (dr0.lines || []).slice(0, r.items.length).map(function (x) { return finText(x, 20); }), prio: ['P1', 'P2', 'P3'].indexOf(dr0.prio) >= 0 ? dr0.prio : '', nature: dr0.nature === 'Exceptional' || dr0.nature === 'Normal' ? dr0.nature : '', recommend: dr0.recommend === 'no' || dr0.recommend === 'yes' ? dr0.recommend : '', just: finText(dr0.just, 300), note: finText(dr0.note, 200), items: finRecItems(dr0.items, r.items) || null, by: u.name, at: nowIso };
+      r.rvDraft = { lines: (dr0.lines || []).slice(0, r.items.length).map(function (x) { return finText(x, 20); }), prio: ['P1', 'P2', 'P3'].indexOf(dr0.prio) >= 0 ? dr0.prio : '', nature: FIN_NATURES.indexOf(dr0.nature) >= 0 ? dr0.nature : '', recommend: dr0.recommend === 'no' || dr0.recommend === 'yes' ? dr0.recommend : '', just: finText(dr0.just, 300), note: finText(dr0.note, 200), items: finRecItems(dr0.items, r.items) || null, by: u.name, at: nowIso };
       touched(r, 'Review draft', '', true);
       return { ok: true };
     }
@@ -628,10 +660,10 @@ function finApply(db, u, op, nowIso, store, info) {
     if (d.items && !rvi) return fail('rec');
     if (rvi) { rec = Math.round(rvi.reduce(function (n, x) { return n + x.amount; }, 0) * 100) / 100; if (Math.abs(rec - r.amount) < 0.005) { rvi = null; rec = null; } }
     if (rec !== null && !(rec > 0 && rec <= r.amount)) return fail('rec');
-    var nat = d.nature === 'Exceptional' || d.nature === 'Normal' ? d.nature : '', recm = d.recommend === 'no' ? 'no' : 'yes', just = finText(d.just, 300);
-    /* a justification for: exceptional, not recommended, amount lowered, outside the budget or over a budget line */
+    var nat = FIN_NATURES.indexOf(d.nature) >= 0 ? d.nature : '', recm = d.recommend === 'no' ? 'no' : 'yes', just = finText(d.just, 300);
+    /* a justification for: exceptional or emergency, not recommended, amount lowered, outside the budget or over a budget line */
     var extra = false; for (var lx = 0; lx < ls.length; lx++) if (ls[lx] && ls[lx].line === 'none') extra = true;
-    if (!just && (nat === 'Exceptional' || recm === 'no' || (rec !== null && rec < r.amount - 0.004) || extra || d.over)) return fail('just');
+    if (!just && (nat === 'Exceptional' || nat === 'Emergency' || recm === 'no' || (rec !== null && rec < r.amount - 0.004) || extra || d.over)) return fail('just');
     if (['P1', 'P2', 'P3'].indexOf(d.prio) < 0 && !r.prio) return fail('prio');
     if (ls.length !== r.items.length) return fail('line');
     for (var li = 0; li < ls.length; li++) if (!ls[li] || !ls[li].line) return fail('line');
@@ -655,15 +687,18 @@ function finApply(db, u, op, nowIso, store, info) {
     touched(r, 'Reviewed', r.lineName + (r.rec != null ? ', recommended K' + r.rec : '') + (recm === 'no' ? ', not recommended' : '') + (nat ? ', ' + nat : '') + (just ? '. Why: ' + just : '') + (r.revNote ? '. ' + r.revNote : ''));
     return { ok: true };
   }
-  /* the Director changes the priority of a request still to decide (Mauro, 30/11) */
+  /* the Director changes the priority of a request still to decide (Mauro, 30/11); so does the reviewer who sent it to him,
+     to fit the requests to the money of the week (Clement, 1/12) */
   if (t === 'req_prio') {
-    if (u.role !== 'director') return fail('role');
+    var pdir = u.role === 'director';
+    var prev = !pdir && r.by !== u.id && !!r.revAt && (r.status === 'Waiting' || r.status === 'Next week') && (r.stage ? finRevParts(u).indexOf(r.stage) >= 0 : finFinal(u, r.section));
+    if (!pdir && !prev) return fail('role');
     if (['P1', 'P2', 'P3'].indexOf(d.prio) < 0) return fail('prio');
     if (['Review', 'Waiting', 'Next week'].indexOf(r.status) < 0) return fail('status');
     if (r.prio === d.prio) return { ok: true };
     var pold = r.prio || 'none';
     r.prio = d.prio;
-    touched(r, 'Priority changed by the Director', pold + ' to ' + d.prio);
+    touched(r, pdir ? 'Priority changed by the Director' : 'Priority changed by the reviewer', pold + ' to ' + d.prio);
     return { ok: true };
   }
   if (t === 'decide') {
@@ -886,4 +921,4 @@ function finHandle(req, store) {
   return out;
 }
 
-if (typeof module !== 'undefined') module.exports = { finWhere: finWhere, finForUser: finForUser, finPrivate: finPrivate, FIN_PRIVATE_STEPS: FIN_PRIVATE_STEPS, FIN_LATE_DAYS: FIN_LATE_DAYS, finRoute: finRoute, FIN_EDU: FIN_EDU, finEdu: finEdu, finFinal: finFinal, finCanRev: finCanRev, finRecItems: finRecItems, finPubSettings: finPubSettings, finPlanned: finPlanned, finPart: finPart, finRevParts: finRevParts, finReviews: finReviews, finPaid: finPaid, finHandle: finHandle, finApply: finApply, finNewDb: finNewDb, finWorkDays: finWorkDays, finAskBy: finAskBy, finWeekKey: finWeekKey, finToday: finToday, finAddDays: finAddDays, finAddMonth: finAddMonth };
+if (typeof module !== 'undefined') module.exports = { finAssigned: finAssigned, FIN_NATURES: FIN_NATURES, finWhere: finWhere, finForUser: finForUser, finPrivate: finPrivate, FIN_PRIVATE_STEPS: FIN_PRIVATE_STEPS, FIN_LATE_DAYS: FIN_LATE_DAYS, finRoute: finRoute, FIN_EDU: FIN_EDU, finEdu: finEdu, finFinal: finFinal, finCanRev: finCanRev, finRecItems: finRecItems, finPubSettings: finPubSettings, finPlanned: finPlanned, finPart: finPart, finRevParts: finRevParts, finReviews: finReviews, finPaid: finPaid, finHandle: finHandle, finApply: finApply, finNewDb: finNewDb, finWorkDays: finWorkDays, finAskBy: finAskBy, finWeekKey: finWeekKey, finToday: finToday, finAddDays: finAddDays, finAddMonth: finAddMonth };
