@@ -191,7 +191,21 @@ var FIN_ANSWERED = [
   ['answered in beta 1.12', 'Mauro Bifulco', 'Instead of Head of section', '2026-11-25T00:00:00.000Z', '2026-12-01T00:00:00.000Z'],
   ['answered in beta 1.12', 'Mauro Bifulco', 'What does left represent', '2026-11-25T00:00:00.000Z', '2026-12-01T00:00:00.000Z'],
   ['answered in beta 1.12', 'Vadia', 'even If i didn', '2026-11-25T00:00:00.000Z', '2026-12-01T00:00:00.000Z'],
-  ['answered in beta 1.12', 'Vadia', 'put again the sing out', '2026-11-25T00:00:00.000Z', '2026-12-01T00:00:00.000Z']
+  ['answered in beta 1.12', 'Vadia', 'put again the sing out', '2026-11-25T00:00:00.000Z', '2026-12-01T00:00:00.000Z'],
+  ['answered in beta 1.13', 'Vadia', 'visualisation of the history is not nice', '2026-11-30T00:00:00.000Z', '2026-12-03T00:00:00.000Z'],
+  ['answered in beta 1.13', 'Vadia', 'put icon sign out top right', '2026-11-30T00:00:00.000Z', '2026-12-03T00:00:00.000Z'],
+  ['answered in beta 1.13', 'Christopher Mulenga', 'che significa group request', '2026-11-30T00:00:00.000Z', '2026-12-03T00:00:00.000Z'],
+  ['answered in beta 1.13', 'Christopher Mulenga', 'the history is nice but', '2026-11-30T00:00:00.000Z', '2026-12-03T00:00:00.000Z'],
+  ['answered in beta 1.13', 'Christopher Mulenga', 'posisble duplicate with what', '2026-11-30T00:00:00.000Z', '2026-12-03T00:00:00.000Z'],
+  ['answered in beta 1.13', 'Christopher Mulenga', 'better if written approved', '2026-11-30T00:00:00.000Z', '2026-12-03T00:00:00.000Z'],
+  ['answered in beta 1.13', 'Christopher Mulenga', 'Take out the postpone button', '2026-11-30T00:00:00.000Z', '2026-12-03T00:00:00.000Z'],
+  ['answered in beta 1.13', 'Christopher Mulenga', 'When they choose the activity', '2026-11-30T00:00:00.000Z', '2026-12-03T00:00:00.000Z'],
+  ['answered in beta 1.13', 'Christopher Mulenga', 'Put the option of not being part', '2026-11-30T00:00:00.000Z', '2026-12-03T00:00:00.000Z'],
+  ['answered in beta 1.13', 'Stefano Maradini', 'Can you put the left column', '2026-11-30T00:00:00.000Z', '2026-12-03T00:00:00.000Z'],
+  ['answered in beta 1.13', 'Mauro Bifulco', 'istead of opening the whole request', '2026-11-30T00:00:00.000Z', '2026-12-03T00:00:00.000Z'],
+  ['answered in beta 1.13', 'Mauro Bifulco', 'This has to be clearer', '2026-11-30T00:00:00.000Z', '2026-12-03T00:00:00.000Z'],
+  ['answered in beta 1.13', 'Mauro Bifulco', 'put a filter on the request category', '2026-11-30T00:00:00.000Z', '2026-12-03T00:00:00.000Z'],
+  ['answered in beta 1.13', 'Mauro Bifulco', 'The director should be able to revise', '2026-11-30T00:00:00.000Z', '2026-12-03T00:00:00.000Z']
 ];
 function finAnswer(db, nowIso) {
   var out = [], cs = db.comments || [], i, j;
@@ -639,6 +653,17 @@ function finApply(db, u, op, nowIso, store, info) {
     r.revBy = u.name; r.revAt = nowIso; r.revNote = finText(d.note, 200);
     r.status = 'Waiting'; r.note = ''; r.noteBy = ''; r.decidedBy = ''; r.decidedAt = '';
     touched(r, 'Reviewed', r.lineName + (r.rec != null ? ', recommended K' + r.rec : '') + (recm === 'no' ? ', not recommended' : '') + (nat ? ', ' + nat : '') + (just ? '. Why: ' + just : '') + (r.revNote ? '. ' + r.revNote : ''));
+    return { ok: true };
+  }
+  /* the Director changes the priority of a request still to decide (Mauro, 30/11) */
+  if (t === 'req_prio') {
+    if (u.role !== 'director') return fail('role');
+    if (['P1', 'P2', 'P3'].indexOf(d.prio) < 0) return fail('prio');
+    if (['Review', 'Waiting', 'Next week'].indexOf(r.status) < 0) return fail('status');
+    if (r.prio === d.prio) return { ok: true };
+    var pold = r.prio || 'none';
+    r.prio = d.prio;
+    touched(r, 'Priority changed by the Director', pold + ' to ' + d.prio);
     return { ok: true };
   }
   if (t === 'decide') {
