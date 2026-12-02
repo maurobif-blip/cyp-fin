@@ -8,7 +8,20 @@ var FIN_STATUSES = ['Review', 'Waiting', 'To revise', 'Approved', 'Next week', '
 var FIN_ROLES = ['head', 'director', 'accountant', 'viewer'];
 var FIN_TZ_MINUTES = 120; /* Zambia, UTC+2 */
 /* departments that ask but are not a section of the budget. The part says who reviews: S social (the Administrator), C commercial */
-var FIN_DEPTS = [['TRA', 'Transport', 'S'], ['MEW', 'Mechanics workshop', 'S'], ['MNT', 'Maintenance', 'S'], ['HRS', 'Human Resources', 'S'], ['MCP', 'Mary Christine', 'S'], ['HFH', 'Holy Family', 'S'], ['GIG', 'Gigi Bonta', 'C'], ['FRM', 'Farms', 'C'], ['ELE', 'Electrical works', 'C'], ['CPP', 'Carpentry production', 'C']];
+var FIN_DEPTS = [['TRA', 'Transport', 'S'], ['MEW', 'Mechanics workshop', 'S'], ['MNT', 'Maintenance', 'S'], ['HRS', 'Human Resources', 'S'], ['MCP', 'Mary Christine', 'S'], ['HFH', 'Holy Family', 'S'],
+  ['GIG', 'Gigi Bonta', 'C'], ['FRM', 'Agriculture', 'C'], ['IGA', 'IGA', 'C'], ['MML', 'Mealie Meal', 'C'], ['PIG', 'Piggery', 'C'],
+  /* the two departments of before the accounts: the requests already made keep them, nobody chooses them for a new one */
+  ['ELE', 'Electrical works', 'C', 'old'], ['CPP', 'Carpentry production', 'C', 'old']];
+/* the bank accounts read on the statements every Monday (Chiwele, 1/12): one for the social part, five for the commercial one.
+   Each department pays from one account; the commercial departments are the accounts themselves. */
+var FIN_ACCTS = [['SOC', 'Social', 'S'], ['FRM', 'Agriculture', 'C'], ['GIG', 'Gigi Bonta', 'C'], ['IGA', 'IGA', 'C'], ['MML', 'Mealie Meal', 'C'], ['PIG', 'Piggery', 'C']];
+var FIN_ACCT_OF = { ELE: 'IGA', CPP: 'IGA' };
+function finIsAcct(id) { for (var i = 0; i < FIN_ACCTS.length; i++) if (FIN_ACCTS[i][0] === id) return true; return false; }
+function finOldDept(code) { for (var i = 0; i < FIN_DEPTS.length; i++) if (FIN_DEPTS[i][0] === code) return FIN_DEPTS[i][3] === 'old'; return false; }
+/* the account a department pays from: the social part has one account, the commercial part one for each activity */
+function finAcct(code) { if (finPart(code) !== 'C') return 'SOC'; var a = FIN_ACCT_OF[String(code)]; return a || (finIsAcct(String(code)) ? String(code) : 'SOC'); }
+/* where the balances of an account are kept: the social account is the cash counted of before, kept as it was */
+function finAcctList(s, id) { if (id === 'SOC') return s.cash || (s.cash = []); if (!s.bank) s.bank = {}; return s.bank[id] || (s.bank[id] = []); }
 function finPart(code) { for (var i = 0; i < FIN_DEPTS.length; i++) if (FIN_DEPTS[i][0] === code) return FIN_DEPTS[i][2]; return 'S'; }
 /* a request is reviewed before the Director sees it: the reviewer gives it its budget lines */
 function finReviewOn(s) { return !s || s.review !== false; }
@@ -84,11 +97,12 @@ function finAddMonth(s) {
 
 /* ---- people ---- */
 /* the money of the project (funding, tranches, cash) goes only to who sees everything (24/11) */
-var FIN_MONEY_KEYS = ['weeks', 'weeksDate', 'weeksExp', 'monthExp', 'monthEur', 'monthLog', 'tranche', 'cash'];
+var FIN_MONEY_KEYS = ['weeks', 'weeksDate', 'weeksExp', 'monthExp', 'monthEur', 'monthLog', 'tranche', 'cash', 'bank'];
 function finPubSettings(s, all) {
   if (all) return s;
   var o = {}; for (var k in s) if (s.hasOwnProperty(k)) o[k] = s[k];
   for (var i = 0; i < FIN_MONEY_KEYS.length; i++) o[FIN_MONEY_KEYS[i]] = FIN_MONEY_KEYS[i] === 'cash' ? [] : {};
+  o.accts = true;
   return o;
 }
 /* a request approved for less than asked keeps what was asked; the parts in which it is needed follow the new amount */
@@ -381,7 +395,7 @@ function finApply(db, u, op, nowIso, store, info) {
     db.seq++;
     r = { id: String(d.id), no: 'R' + ('000' + db.seq).slice(-4), section: String(d.section), what: what, amount: Math.round(amount * 100) / 100,
       line: String(d.line || ''), lineName: finText(d.lineName, 120), prio: d.prio || '', needed: d.needed, pay: d.pay === 'cash' ? 'cash' : 'bank',
-      created: created, received: nowIso, notice: notice, emergency: emergency, reason: emergency ? finText(d.reason, 60) : '', why: emergency ? finText(d.why, 200) : '', purpose: finText(d.purpose, 300), planned: finPlanned(d.planned),
+      created: created, received: nowIso, notice: notice, emergency: emergency, reason: emergency ? finText(d.reason, 60) : '', why: emergency ? finText(d.why, 200) : '', purpose: finText(d.purpose, 300), planned: finPlanned(d.planned), ends: finIsDate(d.ends) ? d.ends : '', banana: '',
       by: u.id, byName: u.name, byRole: u.role, status: toRev ? 'Review' : 'Waiting', selfRev: !toRev && finReviewOn(s) && finFinal(u, d.section) && !planKey, decidedBy: '', decidedAt: '', note: '', week: '', paidBy: '', paidAt: '',
       receipt: false, receiptBy: '', receiptAt: '', quoteFile: saveFile(d.photo, 'quotation-' + d.id), receiptFile: '', deadline: d.deadline ? String(d.deadline) : '', plan: planKey, month: month, people: ppl, items: bundle ? bundle.items : null, food: food || null, parts: bundle ? null : finParts(d.parts, Math.round(amount * 100) / 100) };
     if (toRev) { var st0 = finRoute(db.users, u, r.section); if (st0) r.stage = st0; }
@@ -508,14 +522,19 @@ function finApply(db, u, op, nowIso, store, info) {
       bump(s); audit('Money for the month', d.month + ' ' + (s.monthExp[d.month] != null ? 'expected K' + s.monthExp[d.month] + (s.monthEur[d.month] ? ' (EUR ' + s.monthEur[d.month].eur + ' x ' + s.monthEur[d.month].rate + ')' : '') : 'removed'));
       return { ok: true };
     }
-    /* the cash counted in the bank and in the box: from that moment the cash is counted from this figure */
-    if (d.kind === 'cash') {
-      if (!s.cash) s.cash = [];
-      if (d.amount === null || d.amount === '') { if (!s.cash.length) return fail('fields'); s.cash.pop(); bump(s); audit('Cash counted', 'last count removed'); return { ok: true }; }
+    /* the cash counted in the bank and in the box: from that moment the cash is counted from this figure.
+       Since the accounts (Chiwele, 1/12) it is the balance of an account: 'cash' alone is the social account */
+    if (d.kind === 'cash' || d.kind === 'bank') {
+      var aid = d.kind === 'cash' ? 'SOC' : String(d.acct || '');
+      if (!finIsAcct(aid)) return fail('fields');
+      var al = finAcctList(s, aid), an = '';
+      for (var ai = 0; ai < FIN_ACCTS.length; ai++) if (FIN_ACCTS[ai][0] === aid) an = FIN_ACCTS[ai][1];
+      if (d.amount === null || d.amount === '') { if (!al.length) return fail('fields'); al.pop(); bump(s); audit('Balance of an account', an + ': last one removed'); return { ok: true }; }
       var ca = Math.round(Number(d.amount) * 100) / 100;
       if (!(ca >= -1000000000 && ca <= 1000000000) || isNaN(ca)) return fail('fields');
-      s.cash.push({ amount: ca, at: nowIso, day: today, by: u.name }); if (s.cash.length > 60) s.cash.splice(0, s.cash.length - 60);
-      bump(s); audit('Cash counted', 'K' + ca);
+      var cday = finIsDate(d.day) && d.day <= today ? d.day : today;
+      al.push({ amount: ca, at: nowIso, day: cday, by: u.name }); if (al.length > 60) al.splice(0, al.length - 60);
+      bump(s); audit('Balance of an account', an + ': K' + ca + ' on ' + cday);
       return { ok: true };
     }
     if (!finIsDate(d.week)) return fail('fields');
@@ -638,7 +657,7 @@ function finApply(db, u, op, nowIso, store, info) {
     if (!finCanRev(u, r)) return fail('role');
     if (d.draft) {
       var dr0 = d.draft;
-      r.rvDraft = { lines: (dr0.lines || []).slice(0, r.items.length).map(function (x) { return finText(x, 20); }), prio: ['P1', 'P2', 'P3'].indexOf(dr0.prio) >= 0 ? dr0.prio : '', nature: FIN_NATURES.indexOf(dr0.nature) >= 0 ? dr0.nature : '', recommend: dr0.recommend === 'no' || dr0.recommend === 'yes' ? dr0.recommend : '', just: finText(dr0.just, 300), note: finText(dr0.note, 200), items: finRecItems(dr0.items, r.items) || null, by: u.name, at: nowIso };
+      r.rvDraft = { lines: (dr0.lines || []).slice(0, r.items.length).map(function (x) { return finText(x, 20); }), prio: ['P1', 'P2', 'P3'].indexOf(dr0.prio) >= 0 ? dr0.prio : '', nature: FIN_NATURES.indexOf(dr0.nature) >= 0 ? dr0.nature : '', recommend: dr0.recommend === 'no' || dr0.recommend === 'yes' ? dr0.recommend : '', just: finText(dr0.just, 300), note: finText(dr0.note, 200), banana: finText(dr0.banana, 40), items: finRecItems(dr0.items, r.items) || null, by: u.name, at: nowIso };
       touched(r, 'Review draft', '', true);
       return { ok: true };
     }
@@ -672,7 +691,7 @@ function finApply(db, u, op, nowIso, store, info) {
     if (['P1', 'P2', 'P3'].indexOf(d.prio) >= 0) r.prio = d.prio;
     if (rec !== null && rec < r.amount - 0.004) r.rec = rec; else delete r.rec;
     if (rvi && r.rec != null) r.rvItems = rvi; else delete r.rvItems;
-    if (nat) r.nature = nat; r.revRec = recm; r.revJust = just; delete r.rvDraft; delete r.revLater;
+    if (nat) r.nature = nat; r.revRec = recm; r.revJust = just; r.banana = finText(d.banana, 40); delete r.rvDraft; delete r.revLater;
     if (r.stage === 'E') {
       /* the education review is done: the request stays in the review, for the social reviewer, who starts from it */
       var n1 = finText(d.note, 200);
@@ -754,6 +773,7 @@ function finApply(db, u, op, nowIso, store, info) {
     r.what = what2; r.amount = Math.round(amount2 * 100) / 100; r.line = String(d.line || ''); r.lineName = finText(d.lineName, 120); r.prio = d.prio || ''; r.needed = d.needed;
     r.pay = d.pay === 'cash' ? 'cash' : 'bank'; r.notice = notice2; r.emergency = em2; r.reason = em2 ? reason2 : ''; r.why = em2 ? why2 : '';
     if (d.purpose != null) r.purpose = finText(d.purpose, 300);
+    if (d.ends != null) r.ends = finIsDate(d.ends) ? d.ends : '';       /* the ending date of the paper form (Mauro, 2/12) */
     if (d.planned != null) r.planned = finPlanned(d.planned);
     var q2 = saveFile(d.photo, 'quotation-' + r.id + '-' + ((r.revised || 0) + 1)); if (q2) r.quoteFile = q2;
     r.status = toRev2 ? 'Review' : 'Waiting'; r.revised = (r.revised || 0) + 1; r.revisedAt = nowIso; r.askedNote = r.note; r.askedBy = r.noteBy === 'review' ? r.decidedBy : ''; r.decidedBy = ''; r.decidedAt = ''; r.week = '';
