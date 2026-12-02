@@ -243,7 +243,13 @@ var FIN_ANSWERED = [
   ['answered in beta 1.14', 'Stefano Maradini', 'Back to reviwer, and ask to revise is the same', '2026-12-01T00:00:00.000Z', '2026-12-05T00:00:00.000Z'],
   ['answered in beta 1.14', 'Stefano Maradini', 'This page should be only of Weekly decisions', '2026-12-01T00:00:00.000Z', '2026-12-05T00:00:00.000Z'],
   ['answered in beta 1.14', 'Stefano Maradini', 'For the whole app whenever there is a page', '2026-12-01T00:00:00.000Z', '2026-12-05T00:00:00.000Z'],
-  ['answered in beta 1.14', 'Clement', 'it', '2026-12-01T09:05:00.000Z', '2026-12-01T09:12:00.000Z']
+  ['answered in beta 1.14', 'Clement', 'it', '2026-12-01T09:05:00.000Z', '2026-12-01T09:12:00.000Z'],
+  ['answered in beta 1.17', 'Stefano Maradini', 'I think it would be nice to have an overview', '2026-12-02T00:00:00.000Z', '2026-12-06T00:00:00.000Z'],
+  ['answered in beta 1.17', 'Stefano Maradini', 'take out reviwed', '2026-12-02T00:00:00.000Z', '2026-12-06T00:00:00.000Z'],
+  ['answered in beta 1.17', 'Stefano Maradini', 'we know , we are in the director page', '2026-12-02T00:00:00.000Z', '2026-12-06T00:00:00.000Z'],
+  ['answered in beta 1.17', 'Stefano Maradini', 'What does this mean', '2026-12-02T00:00:00.000Z', '2026-12-06T00:00:00.000Z'],
+  ['answered in beta 1.17', 'Stefano Maradini', 'i would like to seperate the social from the commercial', '2026-12-02T00:00:00.000Z', '2026-12-06T00:00:00.000Z'],
+  ['answered in beta 1.17', 'Stefano Maradini', 'It', '2026-12-02T10:00:00.000Z', '2026-12-02T12:00:00.000Z']
 ];
 function finAnswer(db, nowIso) {
   var out = [], cs = db.comments || [], i, j;
@@ -397,7 +403,7 @@ function finApply(db, u, op, nowIso, store, info) {
       line: String(d.line || ''), lineName: finText(d.lineName, 120), prio: d.prio || '', needed: d.needed, pay: d.pay === 'cash' ? 'cash' : 'bank',
       created: created, received: nowIso, notice: notice, emergency: emergency, reason: emergency ? finText(d.reason, 60) : '', why: emergency ? finText(d.why, 200) : '', purpose: finText(d.purpose, 300), planned: finPlanned(d.planned), ends: finIsDate(d.ends) ? d.ends : '', banana: '',
       by: u.id, byName: u.name, byRole: u.role, status: toRev ? 'Review' : 'Waiting', selfRev: !toRev && finReviewOn(s) && finFinal(u, d.section) && !planKey, decidedBy: '', decidedAt: '', note: '', week: '', paidBy: '', paidAt: '',
-      receipt: false, receiptBy: '', receiptAt: '', quoteFile: saveFile(d.photo, 'quotation-' + d.id), receiptFile: '', deadline: d.deadline ? String(d.deadline) : '', plan: planKey, month: month, people: ppl, items: bundle ? bundle.items : null, food: food || null, parts: bundle ? null : finParts(d.parts, Math.round(amount * 100) / 100) };
+      receipt: false, receiptBy: '', receiptAt: '', stmt: false, stmtBy: '', stmtAt: '', quoteFile: saveFile(d.photo, 'quotation-' + d.id), receiptFile: '', deadline: d.deadline ? String(d.deadline) : '', plan: planKey, month: month, people: ppl, items: bundle ? bundle.items : null, food: food || null, parts: bundle ? null : finParts(d.parts, Math.round(amount * 100) / 100) };
     if (toRev) { var st0 = finRoute(db.users, u, r.section); if (st0) r.stage = st0; }
     if (now) { r.status = 'Approved'; r.selfRev = false; r.decidedBy = u.name; r.decidedAt = nowIso; r.week = finWeekKey(today); }
     /* a reviewer asks on behalf of a section head (Mulenga, 25/11): the head sees it as his; the review follows who typed it */
@@ -708,6 +714,16 @@ function finApply(db, u, op, nowIso, store, info) {
   }
   /* the Director changes the priority of a request still to decide (Mauro, 30/11); so does the reviewer who sent it to him,
      to fit the requests to the money of the week (Clement, 1/12) */
+  /* an expense outside the budget stays outside, but it is linked to the activity of the budget it serves (Stefano, 2/12) */
+  if (t === 'extra_act') {
+    if (u.role !== 'director' && !u.admin && !finReviews(u, r.section)) return fail('role');
+    var xi = r.items && r.items[Number(d.idx)];
+    if (!xi || xi.line !== 'none') return fail('line');
+    var xa = finText(d.act, 40);
+    if (xa) { xi.act = xa; xi.actName = finText(d.actName, 120); } else { delete xi.act; delete xi.actName; }
+    touched(r, xa ? 'Linked to an activity' : 'Activity removed', xa ? (xi.actName || xa) + ': ' + xi.what : xi.what);
+    return { ok: true };
+  }
   if (t === 'req_prio') {
     var pdir = u.role === 'director';
     var prev = !pdir && r.by !== u.id && !!r.revAt && (r.status === 'Waiting' || r.status === 'Next week') && (r.stage ? finRevParts(u).indexOf(r.stage) >= 0 : finFinal(u, r.section));
@@ -811,19 +827,34 @@ function finApply(db, u, op, nowIso, store, info) {
     var np = r.pays ? r.pays.length : 0;
     if (r.status !== 'Paid' && !(r.status === 'Approved' && np)) return fail('status');
     if (!r.pays) r.pays = []; else if (!r.closed && np) r.pays.pop();
-    r.status = 'Approved'; r.closed = false; r.paidBy = ''; r.paidAt = ''; r.receipt = false; r.receiptBy = ''; r.receiptAt = ''; r.spent = null;
+    r.status = 'Approved'; r.closed = false; r.paidBy = ''; r.paidAt = ''; r.receipt = false; r.receiptBy = ''; r.receiptAt = ''; r.stmt = false; r.stmtBy = ''; r.stmtAt = ''; delete r.receiptTick; r.spent = null;
     touched(r, 'Payment undone', '');
     return { ok: true };
   }
+  /* after the payment the head of the section writes what was spent and can add a quotation or a supporting document.
+     Not the receipt: since beta 1.16 the receipt is a tick of the Accountant (Mauro, 2/12) */
   if (t === 'receipt') {
     if (u.role !== 'accountant' && r.by !== u.id && !finHasSection(u, r.section)) return fail('role');
     if (r.status !== 'Paid') return fail('status');
     /* how much of the money was really spent: what is not spent comes back */
     var sp = d.spent === '' || d.spent == null ? null : Number(d.spent);
     if (sp !== null && (!(sp >= 0) || sp > 100000000)) return fail('amount');
-    r.receipt = true; r.receiptBy = u.name; r.receiptAt = nowIso; r.spent = sp === null ? null : Math.round(sp * 100) / 100;
-    x = saveFile(d.photo, 'receipt-' + r.id); if (x) r.receiptFile = x;
-    touched(r, 'Receipt added', r.spent != null ? 'spent K' + r.spent : '');
+    if (sp !== null) r.spent = Math.round(sp * 100) / 100;
+    x = saveFile(d.photo, 'document-' + r.id); if (x) r.docFile = x;
+    r.docBy = u.name; r.docAt = nowIso;
+    touched(r, x ? 'Supporting document added' : 'Amount spent', r.spent != null ? 'spent K' + r.spent : '');
+    return { ok: true };
+  }
+  /* the Accountant ticks what is there to file with the printed request: the bank statement, the receipt */
+  if (t === 'filed') {
+    if (u.role !== 'accountant') return fail('role');
+    if (d.what !== 'stmt' && d.what !== 'receipt') return fail('fields');
+    if (r.status !== 'Paid') return fail('status');
+    var fk = d.what, on = !!d.on;
+    r[fk] = on; r[fk + 'By'] = on ? u.name : ''; r[fk + 'At'] = on ? nowIso : '';
+    /* a receipt marked before beta 1.16 was the step of the head of the section; receiptTick tells the tick of the Accountant from it */
+    if (fk === 'receipt') { if (on) r.receiptTick = true; else delete r.receiptTick; }
+    touched(r, (fk === 'stmt' ? 'Bank statement' : 'Receipt') + (on ? ' available' : ' not available'), '');
     return { ok: true };
   }
   if (t === 'quote_add') {
@@ -896,7 +927,7 @@ function finHandle(req, store) {
   if (a === 'login') { if (dirty) store.save(db, { requests: [], audit: [] }); return { ok: true, me: finPublicUser(u), now: now }; }
   if (a === 'file_get') {
     var owner = null;
-    for (i = 0; i < db.requests.length; i++) if (db.requests[i].quoteFile === req.id || db.requests[i].receiptFile === req.id) owner = db.requests[i];
+    for (i = 0; i < db.requests.length; i++) if (db.requests[i].quoteFile === req.id || db.requests[i].receiptFile === req.id || db.requests[i].docFile === req.id) owner = db.requests[i];
     if (!owner || !finSeesRequest(u, owner)) return { ok: false, error: 'id' };
     var f = store.getFile(req.id);
     return f ? { ok: true, mime: f.mime, b64: f.b64 } : { ok: false, error: 'id' };
@@ -948,7 +979,7 @@ function finHandle(req, store) {
    Write the web app URL in WEB_APP_URL (near the end of this file) and run "link": the link for the staff appears in the sheet "link". */
 var SHEET_ID = ''; /* leave empty when the script is opened from inside the Sheet */
 var DB_FILE = 'cyp-fin-database.json';
-var REQ_HEAD = ['No', 'Sent', 'Section', 'What', 'Amount (K)', 'Budget line', 'Line name', 'Priority', 'Needed', 'Notice (working days)', 'Emergency', 'Reason', 'Pay by', 'Status', 'Asked by', 'Decided by', 'Decided at', 'Note', 'Paid by', 'Paid at', 'Receipt', 'Quotation photo', 'Receipt photo', 'Id', 'Will be paid on', 'Sent again', 'People', 'Quantity', 'Price per unit (K)', 'Left in the store', 'Spent (K)', 'Paid so far (K)', 'Why needed', 'Planned', 'Asked (K)', 'Recommended (K)'];
+var REQ_HEAD = ['No', 'Sent', 'Section', 'What', 'Amount (K)', 'Budget line', 'Line name', 'Priority', 'Needed', 'Notice (working days)', 'Emergency', 'Reason', 'Pay by', 'Status', 'Asked by', 'Decided by', 'Decided at', 'Note', 'Paid by', 'Paid at', 'Receipt', 'Quotation photo', 'Receipt photo', 'Id', 'Will be paid on', 'Sent again', 'People', 'Quantity', 'Price per unit (K)', 'Left in the store', 'Spent (K)', 'Paid so far (K)', 'Why needed', 'Planned', 'Asked (K)', 'Recommended (K)', 'Bank statement', 'Supporting document'];
 var LOG_HEAD = ['Time', 'Who', 'Action', 'Request', 'Detail'];
 var COM_HEAD = ['Time', 'Who', 'From the demo', 'Screen', 'Word or place', 'Comment', 'Version', 'Phone', 'Done', 'Done by', 'Id'];
 var BOOK_ = null;
@@ -976,7 +1007,7 @@ function mirror_(list) {
     var r = list[i], row = 0, last = sh.getLastRow();
     if (last > 1) { var hit = sh.getRange(2, idCol, last - 1, 1).createTextFinder(r.id).matchEntireCell(true).findNext(); if (hit) row = hit.getRow(); }
     if (!row) row = last + 1;
-    sh.getRange(row, 1, 1, REQ_HEAD.length).setValues([[r.no, r.created, r.section, r.what, r.amount, r.line, r.lineName, r.prio, r.needed, r.notice, r.emergency ? 'EMERGENCY' : '', r.emergency ? r.reason + ': ' + r.why : '', r.pay === 'cash' ? 'Cash' : 'Bank or mobile money', r.status, r.byName, r.decidedBy, when_(r.decidedAt), r.note, r.paidBy, when_(r.paidAt), r.receipt ? 'Yes' : (r.status === 'Paid' ? 'MISSING' : ''), fileLink_(r.quoteFile), fileLink_(r.receiptFile), r.id, r.payOn || '', r.revised ? r.revised + (r.revised === 1 ? ' time' : ' times') : '', r.food ? r.food.people : '', r.food ? r.food.qty + ' ' + r.food.unit : '', r.food ? r.food.price : '', r.food ? r.food.stock + ' ' + r.food.unit : '', r.spent != null ? r.spent : '', finPaid(r), r.purpose || '', r.planned === 'yes' ? 'Yes' : r.planned === 'no' ? 'No' : r.planned === 'unsure' ? 'Unsure' : '', r.asked != null ? r.asked : r.amount, r.rec != null ? r.rec : '']]);
+    sh.getRange(row, 1, 1, REQ_HEAD.length).setValues([[r.no, r.created, r.section, r.what, r.amount, r.line, r.lineName, r.prio, r.needed, r.notice, r.emergency ? 'EMERGENCY' : '', r.emergency ? r.reason + ': ' + r.why : '', r.pay === 'cash' ? 'Cash' : 'Bank or mobile money', r.status, r.byName, r.decidedBy, when_(r.decidedAt), r.note, r.paidBy, when_(r.paidAt), r.receipt ? 'Yes' : (r.status === 'Paid' ? 'MISSING' : ''), fileLink_(r.quoteFile), fileLink_(r.receiptFile), r.id, r.payOn || '', r.revised ? r.revised + (r.revised === 1 ? ' time' : ' times') : '', r.food ? r.food.people : '', r.food ? r.food.qty + ' ' + r.food.unit : '', r.food ? r.food.price : '', r.food ? r.food.stock + ' ' + r.food.unit : '', r.spent != null ? r.spent : '', finPaid(r), r.purpose || '', r.planned === 'yes' ? 'Yes' : r.planned === 'no' ? 'No' : r.planned === 'unsure' ? 'Unsure' : '', r.asked != null ? r.asked : r.amount, r.rec != null ? r.rec : '', r.stmt ? 'Yes' : (r.status === 'Paid' ? 'MISSING' : ''), fileLink_(r.docFile)]]);
   }
 }
 function comments_(list) {
