@@ -249,7 +249,12 @@ var FIN_ANSWERED = [
   ['answered in beta 1.17', 'Stefano Maradini', 'we know , we are in the director page', '2026-12-02T00:00:00.000Z', '2026-12-06T00:00:00.000Z'],
   ['answered in beta 1.17', 'Stefano Maradini', 'What does this mean', '2026-12-02T00:00:00.000Z', '2026-12-06T00:00:00.000Z'],
   ['answered in beta 1.17', 'Stefano Maradini', 'i would like to seperate the social from the commercial', '2026-12-02T00:00:00.000Z', '2026-12-06T00:00:00.000Z'],
-  ['answered in beta 1.17', 'Stefano Maradini', 'It', '2026-12-02T10:00:00.000Z', '2026-12-02T12:00:00.000Z']
+  ['answered in beta 1.17', 'Stefano Maradini', 'It', '2026-12-02T10:00:00.000Z', '2026-12-02T12:00:00.000Z'],
+  ['answered in beta 1.18', 'Stefano Maradini', 'In general this platform', '2026-12-04T00:00:00.000Z', '2026-12-08T00:00:00.000Z'],
+  ['answered in beta 1.18', 'Stefano Maradini', 'we also have to see', '2026-12-04T00:00:00.000Z', '2026-12-08T00:00:00.000Z'],
+  ['answered in beta 1.18', 'Stefano Maradini', 'if we undo an approved', '2026-12-04T00:00:00.000Z', '2026-12-08T00:00:00.000Z'],
+  ['answered in beta 1.18', 'Stefano Maradini', 'Make it standardised', '2026-12-04T00:00:00.000Z', '2026-12-08T00:00:00.000Z'],
+  ['answered in beta 1.18', 'Chiwele', 'I don', '2026-12-04T05:00:00.000Z', '2026-12-04T08:00:00.000Z']
 ];
 function finAnswer(db, nowIso) {
   var out = [], cs = db.comments || [], i, j;
@@ -724,6 +729,12 @@ function finApply(db, u, op, nowIso, store, info) {
     touched(r, xa ? 'Linked to an activity' : 'Activity removed', xa ? (xi.actName || xa) + ': ' + xi.what : xi.what);
     return { ok: true };
   }
+  if (t === 'undone_seen') {
+    if (r.by !== u.id && !finHasSection(u, r.section)) return fail('role');
+    if (!r.undone) return fail('status');
+    r.undone.seen = nowIso; bump(r);
+    return { ok: true };
+  }
   if (t === 'req_prio') {
     var pdir = u.role === 'director';
     var prev = !pdir && r.by !== u.id && !!r.revAt && (r.status === 'Waiting' || r.status === 'Next week') && (r.stage ? finRevParts(u).indexOf(r.stage) >= 0 : finFinal(u, r.section));
@@ -752,6 +763,10 @@ function finApply(db, u, op, nowIso, store, info) {
       appr = Math.round(Number(d.amount) * 100) / 100;
       if (!(appr > 0 && appr <= orig)) return fail('amount');
     }
+    /* an approval taken back is told to who asked, with the reason, until he has seen it (Stefano, 4/12) */
+    /* a tap by mistake, taken back within 15 minutes from the banner, is not told to who asked */
+    var oops = !!d.mistake && r.decidedAt && (new Date(nowIso) - new Date(r.decidedAt)) <= 15 * 60000;
+    if (d.status === 'Waiting' && r.status === 'Approved' && !oops) r.undone = { by: u.name, at: nowIso, note: finText(d.note, 200), amount: r.amount, seen: '' };
     finRestore(r);
     if (appr !== null) finLower(r, appr);
     var undoSkip = d.status === 'Waiting' && !!r.skipRev, nst = undoSkip ? 'Review' : d.status;      /* Undo of a decision without the review: back to the reviewer */
