@@ -44,6 +44,22 @@ main.fin-home{padding-bottom:var(--space-6)}
 .cyp-nav{position:sticky;top:var(--bar-height);z-index:9;display:none}
 .cyp-nav a{gap:var(--space-2)}
 @media (min-width:900px){nav.cyp-tabbar{display:none}.cyp-nav{display:flex}main.cyp-has-tabbar{padding-bottom:var(--space-6)}}
+.fin-fold{padding:0}
+.fin-fold__head{width:100%;display:flex;align-items:center;gap:var(--space-2);min-height:48px;padding:var(--space-3) var(--space-4);border:0;background:none;text-align:left}
+.fin-fold__head .n{flex:1;font-weight:700}
+.fin-fold__sum{color:var(--text-2)}
+.fin-fold__body{padding:0 var(--space-4) var(--space-4)}
+.fin-fold__body>:first-child{margin-top:0}
+@media (max-width:899px){
+.fin-strip{gap:var(--space-1);margin:var(--space-2) 0}
+.fin-strip .cyp-stat{padding:var(--space-2)}
+.fin-strip .cyp-stat__note{display:none}
+.fin-strip.open .cyp-stat__note{display:block}
+.fin-strip__more{min-height:32px;padding:0;border:0;background:none;color:var(--ink-muted);font:var(--type-small) var(--font-text)}
+/* a row that opens something is a tap target: at least 48 px high, as the design system asks */
+.cyp-table tr.tap td,.cyp-table tr.tap th{padding-top:var(--space-3);padding-bottom:var(--space-3)}
+.cyp-table.cyp-table--dense tr.tap td,.cyp-table.cyp-table--dense tr.tap th{padding-top:var(--space-3);padding-bottom:var(--space-3)}
+}
 /* text helpers */
 .b{font-weight:bold} .s{font:var(--type-small) var(--font-text)} .s.b{font-weight:bold} .m{color:var(--ink-muted)} .num{font-variant-numeric:tabular-nums} .row>.num{white-space:nowrap}
 .big{font:var(--type-heading-2) var(--font-display)}
@@ -113,7 +129,7 @@ img.photo{max-width:100%;border:1px solid var(--line)}
 .cyp-doc .cyp-table thead th:first-child,.cyp-doc .cyp-table tbody td:first-child,.cyp-doc .cyp-table tfoot td:first-child{text-align:left}
 .cyp-row__text .cyp-tag{margin-bottom:var(--space-1)}
 .cyp-table.fin-reqs td:last-child{width:1%}
-.cyp-table.fin-reqs td.fin-txt:last-child{width:auto}.fin-strip{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--space-2);margin:var(--space-2) 0 var(--space-4)}@media (min-width:700px){.fin-strip{grid-template-columns:repeat(3,minmax(0,1fr))}}.fin-strip .cyp-stat{padding:var(--space-2) var(--space-3);gap:2px;align-content:start}.fin-strip .cyp-stat__figure{font:var(--type-heading-2) var(--font-display);color:var(--ink)}.fin-strip .cyp-stat__label{font:var(--type-caption) var(--font-text);font-weight:700}.fin-strip .cyp-stat__note{font:var(--type-caption) var(--font-text)}.fin-strip .cyp-stat.bad .cyp-stat__figure{color:var(--danger)}.fin-sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}.fin-part{display:grid;gap:var(--space-2);margin:var(--space-2) 0 var(--space-3)}.fin-part .fin-n{display:inline-block;min-width:22px;padding:0 6px;border-radius:11px;background:var(--warn-soft);color:var(--ink);font:var(--type-small-strong) var(--font-text);text-align:center}.fin-cats .cyp-choice__row{grid-auto-flow:row;grid-template-columns:repeat(2,minmax(0,1fr))}@media (min-width:700px){.fin-cats .cyp-choice__row{grid-template-columns:repeat(6,minmax(0,1fr))}}.fin-cats .cyp-choice span{font:var(--type-small-strong) var(--font-text);padding:0 var(--space-2)}.fin-weeks{display:grid;gap:var(--space-3);margin:var(--space-2) 0 var(--space-4)}@media (min-width:700px){.fin-weeks{grid-template-columns:3fr 2fr}}.fin-week{border:1px solid var(--line);border-radius:var(--radius-control);background:var(--surface);padding:var(--space-3)}.fin-week h2{font:var(--type-heading-3) var(--font-display);margin:0 0 var(--space-2);display:flex;justify-content:space-between;gap:var(--space-2);flex-wrap:wrap}.fin-week h2 .s{font:var(--type-small) var(--font-text);color:var(--ink-muted)}.fin-bar{display:flex;height:14px;border-radius:7px;overflow:hidden;background:var(--surface-soft);margin:0 0 var(--space-2)}.fin-bar i{display:block;height:100%}.fin-wrow{display:grid;grid-template-columns:12px 1fr auto auto;gap:var(--space-2);align-items:center;padding:6px 0;border-top:1px solid var(--line)}.fin-wrow .dot{width:12px;height:12px;border-radius:50%}.fin-wrow .n{font:var(--type-heading-3) var(--font-display);min-width:2ch;text-align:right}.fin-wrow .k{color:var(--ink-muted);min-width:10ch;text-align:right}.fin-wrow.main .n,.fin-wrow.main span{font-weight:700;color:var(--ink)}.c-dec{background:var(--warn)}.c-ok{background:var(--ok)}.c-next{background:var(--royal)}.c-no{background:var(--danger)}.c-back{background:var(--ink-muted)}.c-rev{background:var(--blue-sky)}.fin-xa{min-width:220px}.cyp-table.fin-same{table-layout:fixed;min-width:560px}.cyp-table.fin-same td:last-child{width:auto}.cyp-table.fin-same td,.cyp-table.fin-same th{overflow-wrap:anywhere}.fin-lb{display:grid;gap:var(--space-2)}.fin-lb__head{display:flex;gap:var(--space-2);align-items:baseline;justify-content:space-between}.fin-lb__head .s{white-space:nowrap}.fin-seg{display:flex;gap:2px;height:8px;border-radius:4px;overflow:hidden;background:var(--surface-band)}.fin-seg>i{display:block;height:100%;flex:none}.fin-seg>i.u{background:var(--blue)}.fin-seg>i.t{background:var(--cat-orange)}.fin-seg>i.o{background:var(--danger)}.fin-figs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:var(--space-2)}.fin-figs>div{display:grid;min-width:0}.fin-figs .lab{font:var(--type-caption) var(--font-text);color:var(--ink-muted);display:flex;align-items:center;gap:4px}.fin-figs b{font:var(--type-body-strong) var(--font-text);font-variant-numeric:tabular-nums}.fin-figs b.bad{color:var(--danger)}.fin-sw{display:inline-block;width:10px;height:10px;border-radius:2px;background:var(--surface-band);flex:none}.fin-sw.u{background:var(--blue)}.fin-sw.t{background:var(--cat-orange)}.fin-sw.p{height:2px;width:12px;border-radius:1px;background:var(--ink-muted)}.fin-lb svg{display:block;width:100%;height:auto;max-height:110px}.fin-leg{display:flex;gap:var(--space-3);flex-wrap:wrap;font:var(--type-caption) var(--font-text);color:var(--ink-muted)}.fin-leg span{display:inline-flex;align-items:center;gap:4px}.fin-psel{width:auto;min-width:4.5rem;padding-top:2px;padding-bottom:2px}.cyp-table.fin-reqs td.fin-d,.cyp-table.fin-reqs th.fin-d{white-space:nowrap}.fin-box .cyp-table{margin:var(--space-2) 0 0}.fin-box .cyp-table th{font-weight:normal}.fin-box .cyp-table td{text-align:right;white-space:nowrap}.fin-prio{margin:0}
+.cyp-table.fin-reqs td.fin-txt:last-child{width:auto}.fin-strip{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--space-2);margin:var(--space-2) 0 var(--space-4)}@media (min-width:700px){.fin-strip{grid-template-columns:repeat(3,minmax(0,1fr))}}.fin-strip .cyp-stat{padding:var(--space-2) var(--space-3);gap:2px;align-content:start}.fin-strip .cyp-stat__figure{font:var(--type-heading-2) var(--font-display);color:var(--ink)}.fin-strip .cyp-stat__label{font:var(--type-caption) var(--font-text);font-weight:700}.fin-strip .cyp-stat__note{font:var(--type-caption) var(--font-text)}.fin-strip .cyp-stat.bad .cyp-stat__figure{color:var(--danger)}.fin-sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}.fin-part{display:grid;gap:var(--space-2);margin:var(--space-2) 0 var(--space-3)}.fin-part .fin-n{display:inline-block;min-width:22px;padding:0 6px;border-radius:11px;background:var(--warn-soft);color:var(--ink);font:var(--type-small-strong) var(--font-text);text-align:center}.fin-cats .cyp-choice__row{grid-auto-flow:row;grid-template-columns:repeat(2,minmax(0,1fr))}@media (min-width:700px){.fin-cats .cyp-choice__row{grid-template-columns:repeat(6,minmax(0,1fr))}}.fin-cats .cyp-choice span{font:var(--type-small-strong) var(--font-text);padding:0 var(--space-2)}.fin-weeks{display:grid;gap:var(--space-3);margin:var(--space-2) 0 var(--space-4)}@media (min-width:700px){.fin-weeks{grid-template-columns:3fr 2fr}}.fin-week{border:1px solid var(--line);border-radius:var(--radius-control);background:var(--surface);padding:var(--space-3)}.fin-week h2{font:var(--type-heading-3) var(--font-display);margin:0 0 var(--space-2);display:flex;justify-content:space-between;gap:var(--space-2);flex-wrap:wrap}.fin-week h2 .s{font:var(--type-small) var(--font-text);color:var(--ink-muted)}.fin-bar{display:flex;height:14px;border-radius:7px;overflow:hidden;background:var(--surface-soft);margin:0 0 var(--space-2)}.fin-bar i{display:block;height:100%}.fin-wrow{display:grid;grid-template-columns:12px 1fr auto auto;gap:var(--space-2);align-items:center;padding:6px 0;border-top:1px solid var(--line)}.fin-wrow .dot{width:12px;height:12px;border-radius:50%}.fin-wrow .n{font:var(--type-heading-3) var(--font-display);min-width:2ch;text-align:right}.fin-wrow .k{color:var(--ink-muted);min-width:10ch;text-align:right}.fin-wrow.main .n,.fin-wrow.main span{font-weight:700;color:var(--ink)}.c-dec{background:var(--warn)}.c-ok{background:var(--ok)}.c-next{background:var(--royal)}.c-no{background:var(--danger)}.c-back{background:var(--ink-muted)}.c-rev{background:var(--blue-sky)}.fin-xa{min-width:220px}#dec-list{border:0;background:none;box-shadow:none}#dec-list thead{display:none}#dec-list,#dec-list>tbody,#dec-list>tfoot{display:block;width:100%}#dec-list>tbody>tr{display:block}#dec-list>tbody>tr>td{display:block;border:0}#dec-list>tbody>tr.fin-dcard{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:var(--space-2) var(--space-3);align-items:start;background:var(--surface);border:1px solid var(--line);border-left:6px solid var(--line);border-radius:var(--radius-control);padding:var(--space-3) var(--space-4);margin:0 0 var(--space-3);box-shadow:var(--shadow-card)}#dec-list>tbody>tr.fin-dcard.p-P1{border-left-color:var(--danger)}#dec-list>tbody>tr.fin-dcard.p-P2{border-left-color:var(--warn)}#dec-list>tbody>tr.fin-dcard.p-P3{border-left-color:var(--ink-muted)}#dec-list>tbody>tr.fin-dcard>td{padding:0;background:none;width:auto;min-width:0;max-width:none;white-space:normal;text-align:left}#dec-list .fin-dcard .dk-top,#dec-list .fin-dcard .dk-info,#dec-list .fin-dcard .dk-rev,#dec-list .fin-dcard .dk-act{grid-column:1/-1}#dec-list .fin-dcard .dk-top{display:flex;flex-wrap:wrap;gap:var(--space-2);align-items:center;color:var(--ink-muted);font:var(--type-small) var(--font-text)}#dec-list .fin-dcard .dk-what{font:var(--type-heading-3) var(--font-display);color:var(--ink)}#dec-list .fin-dcard .dk-amt{font:var(--type-heading-2) var(--font-display);text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}#dec-list .fin-dcard .dk-amt .s{font:var(--type-small) var(--font-text);color:var(--ink-muted)}#dec-list .fin-dcard .dk-info{display:flex;flex-wrap:wrap;gap:var(--space-2);align-items:center;font:var(--type-small) var(--font-text)}#dec-list .fin-dcard .dk-rev{font:var(--type-small) var(--font-text);color:var(--ink);background:var(--surface-soft);border-radius:var(--radius-control);padding:var(--space-2) var(--space-3)}#dec-list .fin-dcard .dk-act .btns{display:flex;flex-wrap:wrap;gap:var(--space-2);margin:0}#dec-list .fin-dcard .dk-act .cyp-btn{flex:1 1 80px;min-height:48px;margin:0;padding-left:var(--space-2);padding-right:var(--space-2)}#dec-list .fin-dcard .dk-act .cyp-btn--primary{flex:1 1 100%}.fin-pr{display:inline-block;min-width:34px;padding:2px 8px;border-radius:6px;text-align:center;font:var(--type-small-strong) var(--font-text)}.fin-pr.P1{background:var(--danger);color:var(--surface)}.fin-pr.P2{background:var(--warn-soft);color:var(--ink)}.fin-pr.P3{background:var(--surface-soft);color:var(--ink)}@media (min-width:900px){#dec-list>tbody{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--space-3)}#dec-list>tbody>tr.fin-dcard{margin:0}#dec-list>tbody>tr:not(.fin-dcard){grid-column:1/-1}}#dec-list>tfoot>tr{display:flex;flex-wrap:wrap;justify-content:space-between;gap:var(--space-3);padding:var(--space-3) var(--space-2);border-top:2px solid var(--line);font:var(--type-heading-3) var(--font-display);font-variant-numeric:tabular-nums}#dec-list>tfoot th,#dec-list>tfoot td{display:block;border:0;padding:0;min-width:0;white-space:normal;width:auto}.fin-more{margin:var(--space-2) 0}.fin-more>summary{cursor:pointer;font:var(--type-small-strong) var(--font-text);color:var(--royal);padding:var(--space-2) 0;min-height:44px;display:flex;align-items:center}.fin-flow{margin-top:var(--space-3);border-top:2px solid var(--line);padding-top:var(--space-2)}.fin-flow div{display:grid;grid-template-columns:1fr auto;gap:var(--space-2);padding:4px 0}.fin-flow .k{text-align:right;font-variant-numeric:tabular-nums;min-width:12ch}.fin-flow .tot{font-weight:700;border-top:1px solid var(--line);padding-top:6px}.fin-flow .bad .k{color:var(--danger)}.fin-flow .m{color:var(--ink-muted)}.fin-wrow .n,.fin-wrow .k,.fin-strip .cyp-stat__figure{font-variant-numeric:tabular-nums}.fin-why{margin-top:4px;color:var(--ink)}@media (max-width:899px){#dec-done thead,#dec-track thead{display:none}#dec-done,#dec-done tbody,#dec-track,#dec-track tbody,#dec-track tfoot{display:block;width:100%}#dec-done tbody tr,#dec-track tbody tr{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px var(--space-3);padding:var(--space-3) 0;border-bottom:1px solid var(--line)}#dec-done td,#dec-track td{display:block;border:0;padding:0}#dec-done td:first-child,#dec-track td:first-child{grid-column:1/-1}#dec-track tfoot tr{display:flex;justify-content:space-between;padding:var(--space-2) 0}#dec-track tfoot th,#dec-track tfoot td{display:block;border:0;padding:0}#dec-done .cyp-btn{min-height:44px}}.cyp-table.fin-same{table-layout:fixed;min-width:560px}.cyp-table.fin-same td:last-child{width:auto}.cyp-table.fin-same td,.cyp-table.fin-same th{overflow-wrap:anywhere}.fin-lb{display:grid;gap:var(--space-2)}.fin-lb__head{display:flex;gap:var(--space-2);align-items:baseline;justify-content:space-between}.fin-lb__head .s{white-space:nowrap}.fin-seg{display:flex;gap:2px;height:8px;border-radius:4px;overflow:hidden;background:var(--surface-band)}.fin-seg>i{display:block;height:100%;flex:none}.fin-seg>i.u{background:var(--blue)}.fin-seg>i.t{background:var(--cat-orange)}.fin-seg>i.o{background:var(--danger)}.fin-figs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:var(--space-2)}.fin-figs>div{display:grid;min-width:0}.fin-figs .lab{font:var(--type-caption) var(--font-text);color:var(--ink-muted);display:flex;align-items:center;gap:4px}.fin-figs b{font:var(--type-body-strong) var(--font-text);font-variant-numeric:tabular-nums}.fin-figs b.bad{color:var(--danger)}.fin-sw{display:inline-block;width:10px;height:10px;border-radius:2px;background:var(--surface-band);flex:none}.fin-sw.u{background:var(--blue)}.fin-sw.t{background:var(--cat-orange)}.fin-sw.p{height:2px;width:12px;border-radius:1px;background:var(--ink-muted)}.fin-lb svg{display:block;width:100%;height:auto;max-height:110px}.fin-leg{display:flex;gap:var(--space-3);flex-wrap:wrap;font:var(--type-caption) var(--font-text);color:var(--ink-muted)}.fin-leg span{display:inline-flex;align-items:center;gap:4px}.fin-psel{width:auto;min-width:4.5rem;padding-top:2px;padding-bottom:2px}.cyp-table.fin-reqs td.fin-d,.cyp-table.fin-reqs th.fin-d{white-space:nowrap}.fin-box .cyp-table{margin:var(--space-2) 0 0}.fin-box .cyp-table th{font-weight:normal}.fin-box .cyp-table td{text-align:right;white-space:nowrap}.fin-prio{margin:0}
 .cyp-sheet__foot .btns{margin:0}
 /* the report: cover on the blue ground, chapters row, one chapter at a time */
 .fin-cover{display:flex;flex-direction:column;align-items:flex-start;gap:var(--space-3);padding:var(--space-12) var(--space-6);border-radius:var(--radius-control)}
@@ -134,6 +150,9 @@ img.photo{max-width:100%;border:1px solid var(--line)}
 .cyp-doc .cyp-dochead{margin-bottom:var(--space-3)!important;padding-bottom:var(--space-2)!important}
 .cyp-doc .cyp-sign{margin-top:var(--space-4)!important}
 .cyp-doc p{margin:var(--space-1) 0!important}}
+.cyp-scroll{position:relative}.fin-histbar{display:flex;gap:var(--space-2);margin:0 0 var(--space-3)}.fin-histbar .btn{flex:0 0 auto;width:auto}
+@media (min-width:900px){main .row>[data-a="back"]{display:none}}
+@media (max-width:899px){#wk-list thead{display:none}#wk-list,#wk-list tbody{display:block;width:100%}#wk-list caption{display:block;text-align:left}#wk-list tr.cyp-tr--link{position:relative;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:var(--space-2) var(--space-3);padding:var(--space-3) 0;border-bottom:1px solid var(--line)}#wk-list tr.cyp-tr--link>td{display:block;border:0;padding:0;text-align:left;min-width:0}#wk-list tr.cyp-tr--link>td:nth-child(1){grid-column:1/-1;padding-right:40px}#wk-list tr.cyp-tr--link>td:nth-child(10){position:absolute;right:0;top:var(--space-3);width:32px;text-align:right}#wk-list tr.cyp-tr--link>td:nth-child(n+2):nth-child(-n+9)::before{display:block;font:var(--type-small);color:var(--ink-muted)}#wk-list td:nth-child(2)::before{content:'Line'}#wk-list td:nth-child(3)::before{content:'Needed'}#wk-list td:nth-child(4)::before{content:'Priority'}#wk-list td:nth-child(5)::before{content:'Nature'}#wk-list td:nth-child(6)::before{content:'Asked'}#wk-list td:nth-child(7)::before{content:'Recom.'}#wk-list td:nth-child(8)::before{content:'Saving'}#wk-list td:nth-child(9)::before{content:'Advice'}#wk-list .fin-psel{min-height:44px;width:100%}#wk-list tr.fin-grp{display:block;padding:var(--space-3) 0 0}#wk-list tr.fin-grp th{display:block;border:0;padding:0}}
 </style>
 </head>
 <body>
@@ -144,7 +163,7 @@ img.photo{max-width:100%;border:1px solid var(--line)}
 <script src="core.js"></script>
 <script>
 'use strict';
-var FIN_VERSION = 'beta 1.17';
+var FIN_VERSION = 'beta 1.18';
 
 /* ================= small tools ================= */
 function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
@@ -152,7 +171,10 @@ function clone(o) { return o == null ? o : JSON.parse(JSON.stringify(o)); }
 function uid() { var a = new Uint8Array(12); (window.crypto || window.msCrypto).getRandomValues(a); var s = ''; for (var i = 0; i < a.length; i++) s += ('0' + a[i].toString(16)).slice(-2); return s; }
 function nowIso() { return new Date().toISOString(); }
 function today() { return finToday(nowIso()); }
-function money(n) { return 'K ' + (Math.round(Number(n) * 100) / 100).toLocaleString('en-US'); }
+/* the Undo of the green banner: only for the approval the banner speaks of, still approved */
+function thanksUndoable() { var r = S.thanksUndo && finFind(V().requests, S.thanksUndo); return !!(r && r.status === 'Approved' && String(S.thanks || '').indexOf(reqNo(r)) >= 0); }
+function moneyR(n) { return money(Math.round(Number(n) || 0)); }
+function money(n) { var v = Math.round(Number(n) * 100) / 100; return 'K ' + v.toLocaleString('en-US', v % 1 ? { minimumFractionDigits: 2, maximumFractionDigits: 2 } : {}); }
 function pct(n, d) { return d > 0 ? Math.round(n / d * 100) : 0; }
 function plural(n, one, many) { return n + ' ' + (n === 1 ? one : many); }
 var WD = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'], WDL = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
@@ -285,7 +307,7 @@ var KV = (function () {
 })();
 
 var S = { cfg: null, users: [], me: null, cred: '', cache: null, queue: [], verif: {}, online: true, syncing: false, lastSync: '', notices: [], thanks: '', local: null, files: {}, shared: null, demoCom: [], comName: '', picking: false,
-  ui: { screen: 'boot', tab: '', form: {}, modal: null, m: {}, month: '', pick: null, err: '', msg: '' }, _v: null };
+  ui: { screen: 'boot', tab: '', form: {}, modal: null, m: {}, month: '', pick: null, err: '', msg: '', fold: {} }, _v: null };
 function emptyCache() { return { users: [], requests: [], deadlines: [], comments: [], settings: null, since: 0 }; }
 function saveQueue() { KV.set('queue', S.queue); }
 function saveCache() { if (S.me) KV.set('cache:' + S.me.id, S.cache); }
@@ -486,6 +508,7 @@ function weekPlanData() {
   rows.sort(function (a, b) { if (a.sec !== b.sec) return secs.indexOf(a.sec) - secs.indexOf(b.sec); return a.line < b.line ? -1 : 1; });
   return { w: w, n: list.length, p: p, c1: p.P1, c2: p.P1 + p.P2, c3: p.P1 + p.P2 + p.P3, d1: q.P1, d2: q.P1 + q.P2, d3: q.P1 + q.P2 + q.P3, rows: rows };
 }
+function kw0(n) { return kw(Math.round(Number(n) || 0)); }
 function kw(n) { return (Math.round(Number(n) * 100) / 100).toLocaleString('en-US'); }
 /* the expected money of the month: euros x rate = Kwacha (Mr. Chiwele, 24/11) */
 function expKText(ym) {
@@ -517,7 +540,7 @@ function monthLedger(ym) {
 function monthTable(ym, mm) {
   var lg = monthLedger(ym), eu = (V().settings.monthEur || {})[ym], h = '<div class="num" id="month-money">';
   h += '<div class="b" id="month-exp">Expected: ' + (mm.exp != null ? (eu ? '€ ' + kw(eu.eur) + ' × ' + kw(eu.rate) + ' = ' : '') + money(mm.exp) : mm.ind != null ? money(mm.ind) + ' (indicative)' : 'not written') + '</div>';
-  h += '<div class="cyp-scroll"><table class="cyp-table" id="month-tranches"><caption class="s m">In Kwacha</caption><thead><tr><th scope="col" aria-label="Tranche"></th><th scope="col" class="num">Received</th><th scope="col" class="num">Approved</th><th scope="col" class="num">Left</th></tr></thead><tbody>' +
+  h += '<div class="cyp-scroll"><table class="cyp-table" id="month-tranches"><caption class="s m">In Kwacha</caption><thead><tr><th scope="col"><span class="fin-sr">Tranche</span></th><th scope="col" class="num">Received</th><th scope="col" class="num">Approved</th><th scope="col" class="num">Left</th></tr></thead><tbody>' +
     lg.rows.map(function (r) { return '<tr><th scope="row">' + r.label + '</th><td class="num">' + (r.rec == null ? '–' : kw(r.rec)) + '</td><td class="num">' + kw(r.appr) + '</td><td class="num' + (r.left < 0 ? ' cyp-text-danger bad' : '') + '">' + (r.left < 0 ? 'short ' + kw(-r.left) : kw(r.left)) + '</td></tr>'; }).join('') +
     '</tbody></table></div>';
   if (mm.toCome) h += '<div class="s" id="month-tocome">Still to come: ' + money(mm.toCome) + '</div>';
@@ -929,9 +952,9 @@ function tabCounts() {
 }
 function badge(n) { return n ? '<span class="cyp-badge" aria-hidden="true">' + (n > 99 ? '99+' : n) + '</span>' : ''; }
 function head() {
-  var sw = syncWord(), h = '<header class="cyp-appbar cyp-appbar--fixed"><span class="cyp-appbar__plate"><img src="ds/cyp-fin.svg" alt="CYP FIN"></span><span class="cyp-appbar__where" id="bar-where">' + esc(pageName()) + '</span>' + (comCan() ? '<button type="button" class="cyp-appbar__action" id="bar-comment" aria-label="Comment" data-a="comStart">' + di('message-square') + '</button>' : '') + '<span class="cyp-appbar__sync" id="sync-state">' + di(sw[0]) + sw[1] + '</span>' + (S.me && S.ui.screen === 'main' ? '<button type="button" class="cyp-appbar__action" id="bar-out" aria-label="Sign out" data-a="signOutAsk">' + di('log-out') + '</button>' : '') + '</header>';
+  var sw = syncWord(), h = '<header class="cyp-appbar cyp-appbar--fixed"><span class="cyp-appbar__plate"><img src="ds/cyp-fin.svg" alt="CYP FIN"></span><span class="cyp-appbar__where" id="bar-where" aria-hidden="true"></span>' + (comCan() ? '<button type="button" class="cyp-appbar__action" id="bar-comment" aria-label="Comment" data-a="comStart">' + di('message-square') + '</button>' : '') + '<span class="cyp-appbar__sync" id="sync-state">' + di(sw[0]) + sw[1] + '</span>' + (S.me && S.ui.screen === 'main' ? '<button type="button" class="cyp-appbar__action" id="bar-out" aria-label="Sign out" data-a="signOutAsk">' + di('log-out') + '</button>' : '') + '</header>';
   if (S.me && S.ui.screen === 'main') { var n = tabCounts(); h += '<div class="cyp-nav" role="navigation" aria-label="Pages">' + tabsFor().map(function (t) { return '<a class="label-caps" href="#" data-a="tab" data-id="' + t[0] + '"' + (S.ui.tab === t[0] ? ' aria-current="page"' : '') + '>' + t[1] + badge(n[t[0]]) + '</a>'; }).join('') + '</div>'; }
-  if (S.cfg && S.cfg.mode === 'demo') h += '<div class="cyp-banner cyp-banner--warn demo">' + di('info') + 'Demo: invented data. It stays on this phone.' + (S.shared ? ' Only your comments are sent.' : '') + '</div>';
+  if (S.cfg && S.cfg.mode === 'demo') h += '<div class="cyp-banner cyp-banner--warn demo" role="region" aria-label="Demo">' + di('info') + 'Demo: invented data. It stays on this ' + (isWide() ? 'computer' : 'phone') + '.' + (S.shared ? ' Only your comments are sent.' : '') + '</div>';
   /* a database kept on this device only: people, requests and comments written here reach nobody else */
   if (S.cfg && S.cfg.mode === 'local') h += '<div class="cyp-banner cyp-banner--warn localbar" id="local-bar">' + di('triangle-alert') + 'Test on this device only. Not the shared database.</div>';
   if (S.me) {
@@ -939,7 +962,11 @@ function head() {
     if (!S.online) h += '<div class="cyp-banner cyp-banner--warn net">' + di('wifi-off') + 'No internet: saved on this phone' + (q ? ' · ' + q + ' to send' : '') + '</div>';
     else if (q) h += '<div class="cyp-banner net">' + di('refresh-cw') + 'Sending ' + q + '...</div>';
   }
-  if (S.thanks) h += '<div class="cyp-banner cyp-banner--ok net ok">' + di('circle-check') + esc(S.thanks) + ' <button class="cyp-btn btn" data-a="noticeOk">Close</button></div>';
+  if (S.thanks) h += '<div class="cyp-banner cyp-banner--ok net ok" id="thanks-bar">' + di('circle-check') + esc(S.thanks) + (thanksUndoable() ? ' <button class="cyp-btn btn" id="thanks-undo" data-a="undoNow">Undo</button>' : '') + ' <button class="cyp-btn btn" data-a="noticeOk">Close</button></div>';
+  if (S.me) V().requests.forEach(function (r) {
+    if (!r.undone || r.undone.seen || !(r.by === S.me.id || (S.me.sections || []).indexOf(r.section) >= 0)) return;
+    h += '<div class="cyp-banner cyp-banner--warn net" id="undone-' + esc(r.id) + '" role="alert">' + di('triangle-alert') + '<span><b>Approval undone:</b> ' + esc(r.what) + ' · ' + reqNo(r) + ' · ' + money(r.undone.amount) + ' · ' + esc(r.undone.by) + ', ' + day(finToday(r.undone.at)) + (r.undone.note ? ': ' + esc(r.undone.note) : '') + '</span> <button type="button" class="cyp-btn btn" data-a="undoneOk" data-id="' + esc(r.id) + '">OK</button></div>';
+  });
   if (S.notices.length) h += '<div class="cyp-banner cyp-banner--danger net bad">' + di('circle-x') + esc(S.notices.join(' ')) + ' <button class="cyp-btn btn" data-a="noticeOk">Close</button></div>';
   return h;
 }
@@ -1039,6 +1066,16 @@ function prowCount(code, name, value, unit, extra, btn) {
   return '<div class="cyp-prow cyp-prow--count ' + (L ? 'cyp-prow--link ' : '') + (pl ? 'cyp-c-' + pl : 'cyp-c-blue') + '"' + (L ? lk(L.a, L.id) : '') + '><div class="cyp-prow__head">' + (icn ? '<span class="cyp-disc cyp-disc--sm">' + di(icn).replace(' class="cyp-icon"', '') + '</span>' : '') + '<span class="cyp-prow__name">' + esc(name) + '</span><span class="cyp-prow__pct num">' + value + '</span>' + (L ? goIcon() : btn || '') + '</div><div class="cyp-prow__figs"><span>' + unit + ', no target set</span></div>' + (extra || '') + '</div>';
 }
 function isWide() { return !!(window.matchMedia && window.matchMedia('(min-width:900px)').matches); }
+/* beta 1.18: on the phone what frames the work (money, totals, scenarios) waits under its heading;
+   on the computer everything stays open, as before. Open parts stay open while the person is on the page. */
+function fold(key, title, body, sum) {
+  if (isWide() || !body) return body;
+  var open = !!(S.ui.fold && S.ui.fold[key]);
+  return '<div class="cyp-card card fin-fold' + (open ? ' open' : '') + '" id="fold-' + key + '">'
+    + '<button type="button" class="cyp-btn srow fin-fold__head" aria-expanded="' + (open ? 'true' : 'false') + '" data-a="foldOpen" data-id="' + key + '">'
+    + '<span class="n">' + title + '</span>' + (sum ? '<span class="s fin-fold__sum">' + sum + '</span>' : '') + di(open ? 'chevron-up' : 'chevron-down') + '</button>'
+    + (open ? '<div class="fin-fold__body">' + body + '</div>' : '') + '</div>';
+}
 /* DataTable: the requests on a computer */
 function reqTable(list) {
   return '<div class="cyp-scroll"><table class="cyp-table fin-reqs"><thead><tr><th>No</th><th>Section</th><th>What</th><th>Needed</th><th class="num">Amount (K)</th><th>State</th><th class="cyp-table__go"><span class="sr">Open</span></th></tr></thead><tbody>' + list.map(function (r) {
@@ -1397,26 +1434,32 @@ function scrMine() {
   var first = { back: 0, rec: 1 };
   var list = all.filter(function (r) { var k = mineKey(r); return (w === 'all' || (w === 'open' ? open.indexOf(k) >= 0 : k === w)) && (!f.mDept || r.section === f.mDept) && (!f.mMonth || dayOf(r.created).slice(0, 7) === f.mMonth); }).sort(function (a, b) { var x = first[mineKey(a)], y = first[mineKey(b)]; x = x == null ? 9 : x; y = y == null ? 9 : y; return x - y || ((b.received || b.created || '') < (a.received || a.created || '') ? -1 : 1); });
   var nOpen = all.filter(function (r) { return open.indexOf(mineKey(r)) >= 0; }).length;
-  var h = '<main><h1>My requests</h1>';
+  var h = '<main><h1>My requests</h1>', summ = '', filt = '';
   if (S.ui.msg) h += '<div class="cyp-banner cyp-banner--ok box ok" role="status">' + di('circle-check') + '' + esc(S.ui.msg) + '</div>' + sendState();
   else if (myQueue().length) h += sendState();
-  h += '<div class="m" id="mine-count">' + plural(nOpen, 'open request', 'open requests') + (cnt.back.length ? ' · <b>' + cnt.back.length + ' to change</b>' : '') + (cnt.rec.length ? ' · <b>' + cnt.rec.length + ' receipt' + (cnt.rec.length === 1 ? '' : 's') + ' to add</b>' : '') + ' · ' + plural(all.length, 'request', 'requests') + ' in all</div>';
+  h += '<div class="m" id="mine-count">' + plural(nOpen, 'open request', 'open requests') + (cnt.back.length ? ' · <b>' + cnt.back.length + ' to change</b>' : '') + (cnt.rec.length ? ' · <b>' + cnt.rec.length + ' amount' + (cnt.rec.length === 1 ? '' : 's') + ' spent to add</b>' : '') + ' · ' + plural(all.length, 'request', 'requests') + ' in all</div>';
   /* where they are: each line opens the list of its requests */
-  h += '<div class="cyp-scroll"><table class="cyp-table fin-reqs" id="mine-sum"><caption>Where your requests are</caption><thead><tr><th scope="col">Where</th><th scope="col" class="num">Requests</th><th scope="col" class="num">Kwacha</th><th class="cyp-table__go" aria-label="Show"></th></tr></thead><tbody>' +
+  summ += '<div class="cyp-scroll"><table class="cyp-table fin-reqs" id="mine-sum"><caption>Where your requests are</caption><thead><tr><th scope="col">Where</th><th scope="col" class="num">Requests</th><th scope="col" class="num">Kwacha</th><th class="cyp-table__go"><span class="fin-sr">Show</span></th></tr></thead><tbody>' +
     MINE_W.filter(function (g) { return g[0] !== 'cancel' || cnt.cancel.length; }).map(function (g) { var l = cnt[g[0]], hot = (g[0] === 'back' || g[0] === 'rec') && l.length; return '<tr class="tap cyp-tr--link' + (w === g[0] ? ' b' : '') + '" id="ms-' + g[0] + '"' + lk('mineWhere', g[0]) + '><th scope="row">' + g[1] + '</th><td class="num' + (hot ? ' b' : '') + '">' + l.length + '</td><td class="num">' + kw(r2(sumOf(l))) + '</td><td class="cyp-table__go">' + goIcon() + '</td></tr>'; }).join('') + '</tbody></table></div>';
   if (!nOpen) h += '<div class="cyp-note" id="mine-none" role="status">You have no requests pending.</div>';
-  if (!all.length) return h + '<button type="button" class="cyp-btn cyp-btn--primary btn pri" data-a="tab" data-id="new">New request</button></main>';
+  var ph = !isWide();
+  if (!ph) h += summ;
+  if (!all.length) return h + summ + '<button type="button" class="cyp-btn cyp-btn--primary btn pri" data-a="tab" data-id="new">New request</button></main>';
   /* the filters */
-  h += '<div class="fin-filters" id="mine-filters">' + field('Show', 'mf-where', '<select class="cyp-input in" id="mf-where" data-f="mWhere" data-r="1">' + options([['open', 'Open requests'], ['all', 'All requests']].concat(MINE_W.filter(function (g) { return cnt[g[0]].length || g[0] === w; })), w) + '</select>') +
+  filt += '<div class="fin-filters" id="mine-filters">' + field('Show', 'mf-where', '<select class="cyp-input in" id="mf-where" data-f="mWhere" data-r="1">' + options([['open', 'Open requests'], ['all', 'All requests']].concat(MINE_W.filter(function (g) { return cnt[g[0]].length || g[0] === w; })), w) + '</select>') +
     (depts.length > 1 ? field('Department', 'mf-dept', '<select class="cyp-input in" id="mf-dept" data-f="mDept" data-r="1">' + options([['', 'All']].concat(depts.map(function (c) { return [c, secName(c)]; })), f.mDept || '') + '</select>') : '') +
     field('Asked in', 'mf-month', '<select class="cyp-input in" id="mf-month" data-f="mMonth" data-r="1">' + options([['', 'Any month']].concat(months.sort().reverse().map(function (m) { return [m, MOL[Number(m.slice(5)) - 1] + ' ' + m.slice(0, 4)]; })), f.mMonth || '') + '</select>') + '</div>';
+  if (!ph) h += filt;
   h += '<div class="b" id="mine-shown">' + plural(list.length, 'request', 'requests') + ' · ' + money(r2(sumOf(list))) + '</div>';
-  if (!list.length) return h + '<div class="cyp-note" id="mine-empty">No request with these filters.</div></main>';
+  var mineFolds = function () { if (!ph) return ''; var mon = [f.mWhere && f.mWhere !== 'open', f.mDept, f.mMonth].filter(function (x) { return x; }).length; return fold('mine-filters', 'Filters', filt, mon ? plural(mon, 'filter', 'filters') + ' on' : 'Open requests') + fold('mine-sum', 'Where your requests are', summ, plural(all.length, 'request', 'requests')); };
+  /* nothing open and no filter chosen: "You have no requests pending." says it already */
+  if (!list.length) return h + (!nOpen && w === 'open' && !f.mDept && !f.mMonth ? '' : '<div class="cyp-note" id="mine-empty">No request with these filters.</div>') + mineFolds() + '</main>';
   var act1 = function (r) { var k = mineKey(r); return k === 'back' ? '<button type="button" class="cyp-btn btn" data-a="reviseOpen" data-id="' + esc(r.id) + '">Change and send again</button>' : k === 'rec' ? '<button type="button" class="cyp-btn btn" data-a="openReq" data-id="' + esc(r.id) + '">Add the amount spent</button>' : ''; };
   if (isWide()) {
     h += '<div class="cyp-scroll"><table class="cyp-table cyp-table--dense fin-reqs" id="mine-list"><thead><tr><th scope="col">Request</th><th scope="col">Department</th><th scope="col" class="fin-d">Asked on</th><th scope="col" class="fin-d">Needed on</th><th scope="col" class="num">Amount</th><th scope="col">Where it is</th></tr></thead><tbody>' +
       list.slice(0, 300).map(function (r) { var a = act1(r); return '<tr class="tap cyp-tr--link"' + lk('openReq', r.id) + '><td><b>' + esc(r.what) + '</b><div class="s m">' + reqNo(r) + (r.emergency ? ' · Emergency' : '') + '</div></td><td>' + esc(secName(r.section)) + '</td><td class="fin-d">' + day(dayOf(r.created)) + '</td><td class="fin-d">' + day(r.needed) + '</td><td class="num">' + kw(r.amount) + (r.asked != null ? '<div class="s m">of ' + kw(r.asked) + '</div>' : '') + '</td><td class="fin-txt">' + esc((MINE_W.filter(function (g) { return g[0] === mineKey(r); })[0] || ['', ''])[1]) + '<div class="s m">' + esc(mineWhen(r)) + '</div>' + (a ? '<div class="fin-acts" style="justify-content:flex-start">' + a + '</div>' : '') + '</td></tr>'; }).join('') + '</tbody></table></div>';
   } else list.slice(0, 120).forEach(function (r) { h += reqCard(r, { sec: depts.length > 1, actions: act1(r) }); });
+  h += mineFolds();
   if (list.length > (isWide() ? 300 : 120)) h += '<div class="s m">The first ' + (isWide() ? 300 : 120) + ' are shown: choose a month to see the others.</div>';
   return h + '</main>';
 }
@@ -1531,7 +1574,7 @@ function revForm(r) {
 function chooser(id, legend, name, act, list, val) { return '<fieldset class="cyp-choice field" id="' + id + '"><legend>' + legend + '</legend><div class="cyp-choice__row">' + list.map(function (p) { return '<label><input type="radio" name="' + name + '" data-a="' + act + '" data-id="' + p[0] + '"' + (val === p[0] ? ' checked' : '') + '><span>' + p[1] + '</span></label>'; }).join('') + '</div></fieldset>'; }
 function eduTable() {
   var l = eduWait(); if (!l.length) return '';
-  return '<div class="cyp-scroll"><table class="cyp-table cyp-table--dense fin-reqs" id="rv-edu"><caption>With the education review' + (eduNames().length ? ' (' + esc(eduNames().join(', ')) + ')' : '') + ' · ' + l.length + '</caption><thead><tr><th scope="col">Request</th><th scope="col">Needed</th><th scope="col" class="num">Asked</th><th class="cyp-table__go" aria-label="Open"></th></tr></thead><tbody>' +
+  return '<div class="cyp-scroll"><table class="cyp-table cyp-table--dense fin-reqs" id="rv-edu"><caption>With the education review' + (eduNames().length ? ' (' + esc(eduNames().join(', ')) + ')' : '') + ' · ' + l.length + '</caption><thead><tr><th scope="col">Request</th><th scope="col">Needed</th><th scope="col" class="num">Asked</th><th class="cyp-table__go"><span class="fin-sr">Open</span></th></tr></thead><tbody>' +
     l.map(function (r) { return '<tr class="tap cyp-tr--link"' + lk('rvSee', r.id) + '><td><b>' + esc(r.what) + '</b><div class="s m">' + reqNo(r) + ' · ' + esc(secName(r.section)) + ' · ' + esc(byOf(r)) + '</div></td><td>' + day(r.needed) + '</td><td class="num">' + kw(askedOf(r)) + '</td><td class="cyp-table__go">' + goIcon() + '</td></tr>'; }).join('') + '</tbody></table></div>';
 }
 function sendState() { var n = myQueue().length; return '<div class="s m" id="send-state" role="status">' + (n ? (S.online === false ? 'Not sent yet: no network. It goes when the network is back, even after the app is closed and opened again.' : 'Sending to the database. You can go on working.') : 'Saved in the database.') + '</div>'; }
@@ -1546,7 +1589,7 @@ function revDone() {
   var L = reviewedByMe(), all = !!S.ui.form.rvDoneAll, shown = all ? L : L.slice(0, 20);
   if (!L.length) return '<h2 class="heading-3" id="rv-done-title">Reviewed by you</h2><div class="s m" id="rv-done-none">No request reviewed by you yet.</div>';
   var did = function (s) { return s.what === 'Sent back by the reviewer' ? 'Returned to the requester' : s.what === 'Reviewed by the education office' ? 'Sent to the social review' : 'Sent to the Director'; };
-  return '<h2 class="heading-3" id="rv-done-title">Reviewed by you</h2><div class="cyp-scroll"><table class="cyp-table cyp-table--dense fin-reqs" id="rv-done"><caption>' + plural(L.length, 'request', 'requests') + ', the last first</caption><thead><tr><th scope="col" class="fin-d">Reviewed</th><th scope="col">Request</th><th scope="col">You</th><th scope="col" class="num">Recom.</th><th scope="col">Now</th><th class="cyp-table__go" aria-label="Open"></th></tr></thead><tbody>' +
+  return '<h2 class="heading-3" id="rv-done-title">Reviewed by you</h2><div class="cyp-scroll"><table class="cyp-table cyp-table--dense fin-reqs" id="rv-done"><caption>' + plural(L.length, 'request', 'requests') + ', the last first</caption><thead><tr><th scope="col" class="fin-d">Reviewed</th><th scope="col">Request</th><th scope="col">You</th><th scope="col" class="num">Recom.</th><th scope="col">Now</th><th class="cyp-table__go"><span class="fin-sr">Open</span></th></tr></thead><tbody>' +
     shown.map(function (o) { var r = o.r; return '<tr class="tap cyp-tr--link"' + lk('rvSee', r.id) + '><td class="fin-d">' + day(dayOf(o.s.at)) + '</td><td><b>' + esc(r.what) + '</b><div class="s m">' + reqNo(r) + ' · ' + esc(secName(r.section)) + '</div></td><td>' + did(o.s) + (/not recommended/.test(o.s.detail || '') ? '<div class="s cyp-text-danger">not recommended</div>' : '') + '</td><td class="num">' + kw(recOf(r)) + '</td><td>' + esc(statusText(r)) + '</td><td class="cyp-table__go">' + goIcon() + '</td></tr>'; }).join('') + '</tbody></table></div>' +
     (L.length > 20 ? '<button type="button" class="cyp-btn btn" id="rv-done-all" data-a="rvDoneAll">' + (all ? 'Show the last 20' : 'Show all ' + L.length) + '</button>' : '');
 }
@@ -1557,7 +1600,7 @@ function revList() {
   if (comRev()) h += moneyStrip();
   h += '<div class="m">' + plural(list.length, 'request', 'requests') + ' · ' + money(sumOf(list)) + '</div>';
   if (!list.length) return h + '<div class="s m">Nothing to review.</div>' + eduTable() + revDone() + '</main>';
-  h += '<div class="cyp-scroll"><table class="cyp-table cyp-table--dense fin-reqs" id="rv-list"><thead><tr><th scope="col">Request</th><th scope="col">Needed</th><th scope="col" class="num">Asked</th><th scope="col">Flags</th><th class="cyp-table__go" aria-label="Open"></th></tr></thead><tbody>';
+  h += '<div class="cyp-scroll"><table class="cyp-table cyp-table--dense fin-reqs" id="rv-list"><thead><tr><th scope="col">Request</th><th scope="col">Needed</th><th scope="col" class="num">Asked</th><th scope="col">Flags</th><th class="cyp-table__go"><span class="fin-sr">Open</span></th></tr></thead><tbody>';
   list.forEach(function (r) {
     var fl = [];
     if (r.noteBy === 'director' && r.note) fl.push('<span class="cyp-tag cyp-tag--warn">The Director asks</span>');
@@ -1647,10 +1690,11 @@ function scrRov() {
   var tr = toReview(), R = retLists(), mon = mondayList(), no = mon.filter(function (r) { return r.revRec === 'no'; }), d = decData();
   var row = function (id, label, l, k, tab) { return '<tr class="tap cyp-tr--link" id="' + id + '"' + lk('tab', tab) + '><th scope="row">' + label + '</th><td class="num">' + l.length + '</td><td class="num">' + kw(k) + '</td><td class="cyp-table__go">' + goIcon() + '</td></tr>'; };
   var h = '<main><h1>Overview</h1><div class="s m">Week of ' + day(d.wk) + ' · ' + partsText(S.me) + ' · in Kwacha</div>' + moneyStrip(d);
-  h += '<table class="cyp-table" id="rov-counts"><thead><tr><th scope="col" aria-label="What"></th><th scope="col" class="num">Requests</th><th scope="col" class="num">Kwacha</th><th class="cyp-table__go" aria-label="Open"></th></tr></thead><tbody>' +
+  h += '<table class="cyp-table" id="rov-counts"><thead><tr><th scope="col"><span class="fin-sr">What</span></th><th scope="col" class="num">Requests</th><th scope="col" class="num">Kwacha</th><th class="cyp-table__go"><span class="fin-sr">Open</span></th></tr></thead><tbody>' +
     row('rov-rev', 'Awaiting your review', tr, sumOf(tr), 'review') + (eduWait().length ? row('rov-edu', 'With the education review', eduWait(), sumOf(eduWait()), 'review') : '') + row('rov-back', 'Returned to the requester', R.back, sumOf(R.back), 'ret') + row('rov-next', 'Deferred by the Director', R.next, sumR(R.next), 'ret') +
     row('rov-mon', 'Ready for Monday', mon, sumR(mon), 'wkl') + (no.length ? row('rov-no', 'of which not recommended', no, sumR(no), 'wkl') : '') + '</tbody></table>';
-  h += '<h2>Money of the month in detail</h2><div class="s m">Funding and cash are written by the Director.</div>' + dashTables(d);
+  if (isWide()) h += '<h2>Money of the month in detail</h2><div class="s m">Funding and cash are written by the Director.</div>' + dashTables(d);
+  else h += fold('rov-money', 'Money of the month in detail', '<div class="s m">Funding and cash are written by the Director.</div>' + dashTables(d), 'Funding and cash');
   return h + '</main>';
 }
 /* ---------- Weekly expenditure list (the Monday list) ---------- */
@@ -1666,7 +1710,7 @@ function wkKey(r, g) {
   return '';
 }
 function scrWkl() {
-  var f = S.ui.form, all = mondayList(), tr = toReview();
+  var f = S.ui.form, all = mondayList(), tr = toReview(), nums = '', filt = '', listh = '';
   var list = all.filter(function (r) { return (!f.wDept || r.section === f.wDept) && (!f.wLine || shares(r, 1).some(function (s) { return s.line === f.wLine || (LINE[s.line] && LINE[s.line].sec === f.wLine); })) && (!f.wPrio || (r.prio || 'P3') === f.wPrio) && (!f.wNat || natureOf(r) === f.wNat) && (!f.wNeed || r.needed <= f.wNeed); });
   var d = decData(), soc = finRevParts(S.me).indexOf('S') >= 0;
   var h = '<main><h1>Weekly expenditure list</h1><div class="s m">For the Director on ' + day(finAddDays(finWeekKey(today()), today() > finWeekKey(today()) ? 7 : 0)) + ' · with the requests deferred before · in Kwacha</div>' + moneyStrip(d);
@@ -1675,14 +1719,14 @@ function scrWkl() {
   var P = { P1: [0, 0, 0], P2: [0, 0, 0], P3: [0, 0, 0] }, T = [0, 0, 0];
   all.forEach(function (r) { var g = P[r.prio] || P.P3; g[0]++; g[1] += askedOf(r); g[2] += recOf(r); T[0]++; T[1] += askedOf(r); T[2] += recOf(r); });
   var prow2 = function (k, g) { return '<tr><th scope="row">' + k + '</th><td class="num">' + g[0] + '</td><td class="num">' + kw(r2(g[1])) + '</td><td class="num">' + kw(r2(g[2])) + '</td><td class="num">' + kw(r2(g[1] - g[2])) + '</td></tr>'; };
-  h += '<div class="fin-cols"><div class="cyp-scroll"><table class="cyp-table" id="wk-prio"><caption>By priority</caption><thead><tr><th scope="col" aria-label="Priority"></th><th scope="col" class="num">Requests</th><th scope="col" class="num">Asked</th><th scope="col" class="num">Recom.</th><th scope="col" class="num">Saving</th></tr></thead><tbody>' + prow2('P1', P.P1) + prow2('P2', P.P2) + prow2('P3', P.P3) + '</tbody><tfoot>' + prow2('Total', T) + '</tfoot></table></div>';
-  h += '</div>';
+  nums += '<div class="fin-cols"><div class="cyp-scroll"><table class="cyp-table" id="wk-prio"><caption>By priority</caption><thead><tr><th scope="col"><span class="fin-sr">Priority</span></th><th scope="col" class="num">Requests</th><th scope="col" class="num">Asked</th><th scope="col" class="num">Recom.</th><th scope="col" class="num">Saving</th></tr></thead><tbody>' + prow2('P1', P.P1) + prow2('P2', P.P2) + prow2('P3', P.P3) + '</tbody><tfoot>' + prow2('Total', T) + '</tfoot></table></div>';
+  nums += '</div>';
   /* the social reviewer sees what each scenario leaves, and changes the priorities to fit the money (Clement, 1/12) */
-  if (soc && d.list.length) h += '<h2 class="heading-3" id="wk-scen-title">Scenarios</h2><div class="s m">All the social part to decide: ' + plural(d.list.length, 'request', 'requests') + ' · ' + money(d.total) + '.' + (all.some(prioMine) ? ' Change a priority in the list below: the scenarios follow.' : '') + '</div>' + scenTable(d.scen.slice(0, 3), 'wk-scen');
+  if (soc && d.list.length) nums += '<h2 class="heading-3" id="wk-scen-title">Scenarios</h2><div class="s m">All the social part to decide: ' + plural(d.list.length, 'request', 'requests') + ' · ' + money(d.total) + '.' + (all.some(prioMine) ? ' Change a priority in the list below: the scenarios follow.' : '') + '</div>' + scenTable(d.scen.slice(0, 3), 'wk-scen');
   /* filters and grouping */
   var depts = [], secs = [];
   all.forEach(function (r) { if (depts.indexOf(r.section) < 0) depts.push(r.section); shares(r, 1).forEach(function (s) { var c = LINE[s.line] ? LINE[s.line].sec : ''; if (c && secs.indexOf(c) < 0) secs.push(c); }); });
-  h += '<div class="fin-filters">' + field('Department', 'wk-dept', '<select class="cyp-input in" id="wk-dept" data-f="wDept" data-r="1">' + options([['', 'All']].concat(depts.map(function (c) { return [c, secName(c)]; })), f.wDept || '') + '</select>') +
+  filt += '<div class="fin-filters">' + field('Department', 'wk-dept', '<select class="cyp-input in" id="wk-dept" data-f="wDept" data-r="1">' + options([['', 'All']].concat(depts.map(function (c) { return [c, secName(c)]; })), f.wDept || '') + '</select>') +
     field('Budget section', 'wk-line', '<select class="cyp-input in" id="wk-line" data-f="wLine" data-r="1">' + options([['', 'All']].concat(secs.map(function (c) { return [c, secName(c)]; })), f.wLine || '') + '</select>') +
     field('Priority', 'wk-prio-f', '<select class="cyp-input in" id="wk-prio-f" data-f="wPrio" data-r="1">' + options([['', 'All'], ['P1', 'P1'], ['P2', 'P2'], ['P3', 'P3']], f.wPrio || '') + '</select>') +
     field('Nature', 'wk-nat', '<select class="cyp-input in" id="wk-nat" data-f="wNat" data-r="1">' + options([['', 'All'], ['Routine', 'Routine'], ['Exceptional', 'Exceptional'], ['Emergency', 'Emergency']], f.wNat || '') + '</select>') +
@@ -1690,23 +1734,29 @@ function scrWkl() {
     field('Group by', 'wk-grp', '<select class="cyp-input in" id="wk-grp" data-f="wGrp" data-r="1">' + options(WK_GROUPS, f.wGrp || '') + '</select>') + '</div>';
   var g = f.wGrp || '', rows = list.slice();
   if (g) rows.sort(function (a, b) { var ka = wkKey(a, g), kb = wkKey(b, g); return ka < kb ? -1 : ka > kb ? 1 : byPrio(a, b); });
-  h += '<div class="cyp-scroll"><table class="cyp-table cyp-table--dense fin-reqs" id="wk-list"><caption>' + (list.length === all.length ? 'Requests for Monday' : 'Requests shown') + ' · ' + list.length + ' · ' + kw(r2(sumR(list))) + '</caption><thead><tr><th scope="col">Request</th><th scope="col">Line</th><th scope="col">Needed</th><th scope="col">Prio</th><th scope="col">Nature</th><th scope="col" class="num">Asked</th><th scope="col" class="num">Recom.</th><th scope="col" class="num">Saving</th><th scope="col">Advice</th><th class="cyp-table__go" aria-label="Open"></th></tr></thead><tbody>';
-  if (!rows.length) h += '<tr><td colspan="10">Nothing for Monday.</td></tr>';
+  listh += '<div class="cyp-scroll"><table class="cyp-table cyp-table--dense fin-reqs" id="wk-list"><caption>' + (list.length === all.length ? 'Requests for Monday' : 'Requests shown') + ' · ' + list.length + ' · ' + kw(r2(sumR(list))) + '</caption><thead><tr><th scope="col">Request</th><th scope="col">Line</th><th scope="col">Needed</th><th scope="col">Prio</th><th scope="col">Nature</th><th scope="col" class="num">Asked</th><th scope="col" class="num">Recom.</th><th scope="col" class="num">Saving</th><th scope="col">Advice</th><th class="cyp-table__go"><span class="fin-sr">Open</span></th></tr></thead><tbody>';
+  if (!rows.length) listh += '<tr><td colspan="10">Nothing for Monday.</td></tr>';
   var cur = null;
   rows.forEach(function (r) {
-    if (g) { var k = wkKey(r, g); if (k !== cur) { cur = k; var gl = rows.filter(function (x) { return wkKey(x, g) === k; }); h += '<tr class="fin-grp"><th scope="rowgroup" colspan="10">' + esc(k) + ' · ' + gl.length + ' · ' + kw(r2(sumR(gl))) + '</th></tr>'; } }
+    if (g) { var k = wkKey(r, g); if (k !== cur) { cur = k; var gl = rows.filter(function (x) { return wkKey(x, g) === k; }); listh += '<tr class="fin-grp"><th scope="rowgroup" colspan="10">' + esc(k) + ' · ' + gl.length + ' · ' + kw(r2(sumR(gl))) + '</th></tr>'; } }
     var sv = r2(askedOf(r) - recOf(r)), du = dupsOf(r), fl = du.length ? ' · <span class="cyp-text-warn">possible duplicate of ' + du.slice(0, 3).map(reqNo).join(', ') + (du.length > 3 ? ' and ' + (du.length - 3) + ' more' : '') + '</span>' : '';
-    h += '<tr class="tap cyp-tr--link"' + lk('rvSee', r.id) + '><td><b>' + esc(r.what) + '</b><div class="s m">' + reqNo(r) + ' · ' + esc(secName(r.section)) + (r.status === 'Next week' ? ' · deferred' : '') + '' + fl + '</div></td><td>' + lineCell(r) + '</td><td>' + day(r.needed) + '</td><td>' + (soc && prioMine(r) ? '<select class="cyp-input fin-psel" data-setprio="' + esc(r.id) + '" aria-label="Priority of ' + reqNo(r) + '">' + options([['P1', 'P1'], ['P2', 'P2'], ['P3', 'P3']], r.prio || 'P3') + '</select>' : esc(r.prio || '–')) + '</td><td>' + natTag(r) + '</td><td class="num">' + kw(askedOf(r)) + '</td><td class="num">' + kw(recOf(r)) + '</td><td class="num">' + (sv > 0 ? kw(sv) : '–') + '</td><td>' + (r.revRec === 'no' ? '<span class="cyp-text-danger b">Do not approve</span>' : r.revBy ? 'Approve' : '–') + '</td><td class="cyp-table__go">' + goIcon() + '</td></tr>';
+    listh += '<tr class="tap cyp-tr--link"' + lk('rvSee', r.id) + '><td><b>' + esc(r.what) + '</b><div class="s m">' + reqNo(r) + ' · ' + esc(secName(r.section)) + (r.status === 'Next week' ? ' · deferred' : '') + '' + fl + '</div></td><td>' + lineCell(r) + '</td><td>' + day(r.needed) + '</td><td>' + (soc && prioMine(r) ? '<select class="cyp-input fin-psel" data-setprio="' + esc(r.id) + '" aria-label="Priority of ' + reqNo(r) + '">' + options([['P1', 'P1'], ['P2', 'P2'], ['P3', 'P3']], r.prio || 'P3') + '</select>' : esc(r.prio || '–')) + '</td><td>' + natTag(r) + '</td><td class="num">' + kw(askedOf(r)) + '</td><td class="num">' + kw(recOf(r)) + '</td><td class="num">' + (sv > 0 ? kw(sv) : '–') + '</td><td>' + (r.revRec === 'no' ? '<span class="cyp-text-danger b">Do not approve</span>' : r.revBy ? 'Approve' : '–') + '</td><td class="cyp-table__go">' + goIcon() + '</td></tr>';
   });
-  h += '</tbody></table></div>';
-  return h + '</main>';
+  listh += '</tbody></table></div>';
+  /* beta 1.18: on the phone the list comes first; the totals, the scenarios and the filters wait under their heading */
+  if (!isWide()) {
+    var fon = [f.wDept, f.wLine, f.wPrio, f.wNat, f.wNeed, f.wGrp].filter(function (x) { return x; }).length;
+    return h + listh + fold('wk-filters', 'Filters', filt, fon ? plural(fon, 'filter', 'filters') + ' on' : 'All requests')
+      + fold('wk-nums', 'Totals and scenarios', nums, plural(all.length, 'request', 'requests') + ' · K ' + kw0(r2(T[2]))) + '</main>';
+  }
+  return h + nums + filt + listh + '</main>';
 }
 /* ---------- Returned & deferred ---------- */
 function scrRet() {
   var R = retLists(), h = '<main><h1>Returned &amp; deferred</h1><div class="s m">in Kwacha</div>';
   /* the two tables have the same columns, of the same width, one under the other (Clement, 1/12) */
   var tbl = function (id, cap, l, col, val) {
-    var t = '<div class="cyp-scroll"><table class="cyp-table cyp-table--dense fin-reqs fin-same" id="' + id + '"><caption>' + cap + ' · ' + l.length + '</caption><colgroup><col style="width:34%"><col style="width:17%"><col style="width:31%"><col style="width:13%"><col style="width:5%"></colgroup><thead><tr><th scope="col">Request</th><th scope="col">' + col + '</th><th scope="col">Note</th><th scope="col" class="num">Asked</th><th class="cyp-table__go" aria-label="Open"></th></tr></thead><tbody>';
+    var t = '<div class="cyp-scroll"><table class="cyp-table cyp-table--dense fin-reqs fin-same" id="' + id + '"><caption>' + cap + ' · ' + l.length + '</caption><colgroup><col style="width:34%"><col style="width:17%"><col style="width:31%"><col style="width:13%"><col style="width:5%"></colgroup><thead><tr><th scope="col">Request</th><th scope="col">' + col + '</th><th scope="col">Note</th><th scope="col" class="num">Asked</th><th class="cyp-table__go"><span class="fin-sr">Open</span></th></tr></thead><tbody>';
     if (!l.length) t += '<tr><td colspan="5">None.</td></tr>';
     l.forEach(function (r) { var v = val(r); t += '<tr class="tap cyp-tr--link"' + lk('rvSee', r.id) + '><td><b>' + esc(r.what) + '</b><div class="s m">' + reqNo(r) + ' · ' + esc(secName(r.section)) + '</div></td><td>' + v[0] + '</td><td class="s">' + esc(v[1] || '') + '</td><td class="num">' + kw(askedOf(r)) + '</td><td class="cyp-table__go">' + goIcon() + '</td></tr>'; });
     return t + '</tbody></table></div>';
@@ -1732,23 +1782,24 @@ function moneyStrip(d) {
   if (comRev()) return acctTable('C', canBal(), 'money-accts');
   d = d || decData();
   var mn = d.mb.name, mm = d.mm, st = function (id, bad, label, fig, note) { return '<div class="cyp-stat' + (bad ? ' bad' : '') + '" id="' + id + '"><span class="cyp-stat__label">' + label + '</span><span class="cyp-stat__figure num">' + fig + '</span><span class="cyp-stat__note num">' + note + '</span></div>'; };
-  return '<div class="fin-strip" id="money-strip" role="group" aria-label="Money of ' + mn + '">' +
-    st('ms-budget', d.budget > 0 && d.bLeft < 0, 'Budget left, ' + mn, d.budget > 0 ? (d.bLeft < 0 ? 'over ' + money(-d.bLeft) : money(d.bLeft)) : '–', d.budget > 0 ? 'of ' + money(d.budget) + ' · paid ' + money(d.paid) + ' · approved, not paid ' + money(d.due) : 'No budget for the month') +
-    st('ms-cash', d.avail != null && d.avail < 0, 'Available cash', d.avail != null ? (d.avail < 0 ? 'short ' + money(-d.avail) : money(d.avail)) : 'not known', d.cash ? 'cash ' + money(d.cash.amount) + ' · approved, not paid ' + money(d.owed) : tabsFor().some(function (t) { return t[0] === 'fund'; }) ? 'Write the cash in Funding &amp; Cash' : 'not written yet by the Director') +
-    st('ms-fund', false, 'Funding still expected, ' + mn, mm.toCome != null ? money(mm.toCome) : '–', mm.exp != null ? 'received ' + money(mm.rec) + ' of ' + money(mm.exp) : mm.ind != null ? 'indicative ' + money(mm.ind) + ' · received ' + money(mm.rec) : 'not written') + '</div>';
+  var sopen = !!(S.ui.fold && S.ui.fold.strip);
+  return '<div class="fin-strip' + (sopen ? ' open' : '') + '" id="money-strip" data-a="foldOpen" data-id="strip" role="button" tabindex="0" aria-expanded="' + (sopen ? 'true' : 'false') + '" aria-label="Money of ' + mn + ', tap for the detail">' +
+    st('ms-budget', d.budget > 0 && d.bLeft < 0, 'Budget left, ' + mn, d.budget > 0 ? (d.bLeft < 0 ? 'over ' + moneyR(-d.bLeft) : moneyR(d.bLeft)) : '–', d.budget > 0 ? 'of ' + moneyR(d.budget) + ' · paid ' + moneyR(d.paid) + ' · approved, not paid ' + moneyR(d.due) : 'No budget for the month') +
+    st('ms-cash', d.avail != null && d.avail < 0, 'Available cash', d.avail != null ? (d.avail < 0 ? 'short ' + moneyR(-d.avail) : moneyR(d.avail)) : 'not known', d.cash ? 'cash ' + moneyR(d.cash.amount) + ' · approved, not paid ' + moneyR(d.owed) : tabsFor().some(function (t) { return t[0] === 'fund'; }) ? 'Write the cash in Funding &amp; Cash' : 'not written yet by the Director') +
+    st('ms-fund', false, 'Funding still expected, ' + mn, mm.toCome != null ? moneyR(mm.toCome) : '–', mm.exp != null ? 'received ' + moneyR(mm.rec) + ' of ' + moneyR(mm.exp) : mm.ind != null ? 'indicative ' + moneyR(mm.ind) + ' · received ' + moneyR(mm.rec) : 'not written') + '</div>';
 }
 /* the scenarios of the week (P1 only, P1 + P2, all; Custom for the Director): a simulation, nothing is approved */
 function scenTable(scen, id) {
   var cells = function (fn) { return scen.map(function (s) { return '<td class="num">' + fn(s) + '</td>'; }).join(''); };
-  return '<div class="cyp-scroll"><table class="cyp-table" id="' + id + '"><caption>If the Director approves <span class="s m">· a simulation, at the recommended amounts</span></caption><thead><tr><th scope="col" aria-label="What"></th>' + scen.map(function (s) { return '<th scope="col" class="num">' + s.name + '</th>'; }).join('') + '</tr></thead><tbody>' +
+  return '<div class="cyp-scroll"><table class="cyp-table" id="' + id + '"><caption>If the Director approves <span class="s m">· a simulation, at the recommended amounts</span></caption><thead><tr><th scope="col"><span class="fin-sr">What</span></th>' + scen.map(function (s) { return '<th scope="col" class="num">' + s.name + '</th>'; }).join('') + '</tr></thead><tbody>' +
     '<tr><th scope="row">Requests</th>' + cells(function (s) { return s.list.length; }) + '</tr>' +
-    '<tr><th scope="row">Proposed</th>' + cells(function (s) { return '<b>' + kw(s.prop) + '</b>'; }) + '</tr>' +
-    '<tr id="' + id + '-after"><th scope="row">Cash left</th>' + cells(function (s) { return kc(s.after); }) + '</tr>' +
-    '<tr id="' + id + '-exp"><th scope="row">If the expected funding arrives</th>' + cells(function (s) { return kc(s.ifExp); }) + '</tr>' +
-    '<tr><th scope="row">Deferred</th>' + cells(function (s) { return kw(s.deferred); }) + '</tr>' +
-    '<tr id="' + id + '-mleft"><th scope="row">Month budget left</th>' + cells(function (s) { return kc(s.mLeft, 'over by '); }) + '</tr>' +
+    '<tr><th scope="row">Proposed</th>' + cells(function (s) { return '<b>' + kw0(s.prop) + '</b>'; }) + '</tr>' +
+    '<tr id="' + id + '-after"><th scope="row">Cash left</th>' + cells(function (s) { return kc(s.after == null ? null : Math.round(s.after)); }) + '</tr>' +
+    '<tr id="' + id + '-exp"><th scope="row">If the expected funding arrives</th>' + cells(function (s) { return kc(s.ifExp == null ? null : Math.round(s.ifExp)); }) + '</tr>' +
+    '<tr><th scope="row">Deferred</th>' + cells(function (s) { return kw0(s.deferred); }) + '</tr>' +
+    '<tr id="' + id + '-mleft"><th scope="row">Month budget left</th>' + cells(function (s) { return kc(s.mLeft == null ? null : Math.round(s.mLeft), 'over by '); }) + '</tr>' +
     '<tr><th scope="row">Lines over budget</th>' + cells(function (s) { return s.over ? '<span class="cyp-text-danger b">' + s.over + '</span>' : '0'; }) + '</tr>' +
-    '<tr><th scope="row">Not in the budget</th>' + cells(function (s) { return kw(s.extra); }) + '</tr></tbody></table></div>';
+    '<tr><th scope="row">Not in the budget</th>' + cells(function (s) { return kw0(s.extra); }) + '</tr></tbody></table></div>';
 }
 /* the tables of the money of the month: the Reviewer's Overview */
 function dashTables(d) {
@@ -1821,7 +1872,7 @@ function acctTable(part, write, id, only) {
   var R = acctRows(part).filter(function (x) { return !only || x.id === only; }), tot = { bal: 0, owed: 0, avail: 0 }, none = [];
   R.forEach(function (x) { if (x.now) { tot.bal += x.now.amount; tot.avail += x.avail; } else none.push(x.name); tot.owed += x.owed; });
   var w = write && canBal();
-  var h = '<div class="cyp-scroll"><table class="cyp-table cyp-table--dense fin-reqs" id="' + id + '"><caption>' + (part === 'C' ? 'The accounts of the commercial part' : 'The account of the social part') + ' <span class="s m">· read on the bank statement</span></caption><thead><tr><th scope="col">Account</th><th scope="col" class="num">Balance</th><th scope="col">Written</th><th scope="col" class="num">Approved, not paid</th><th scope="col" class="num">Available</th>' + (w ? '<th class="cyp-table__go" aria-label="Write"></th>' : '') + '</tr></thead><tbody>';
+  var h = '<div class="cyp-scroll"><table class="cyp-table cyp-table--dense fin-reqs" id="' + id + '"><caption>' + (part === 'C' ? 'The accounts of the commercial part' : 'The account of the social part') + ' <span class="s m">· read on the bank statement</span></caption><thead><tr><th scope="col">Account</th><th scope="col" class="num">Balance</th><th scope="col">Written</th><th scope="col" class="num">Approved, not paid</th><th scope="col" class="num">Available</th>' + (w ? '<th class="cyp-table__go"><span class="fin-sr">Write</span></th>' : '') + '</tr></thead><tbody>';
   R.forEach(function (x) {
     h += '<tr' + (w ? ' class="tap cyp-tr--link"' + lk('acctOpen', x.id) : '') + '><th scope="row">' + esc(x.name) + '</th><td class="num">' + (x.now ? kc(x.now.amount) : '<span class="m">not written</span>') + '</td><td class="s m">' + (x.last ? day(x.last.day) + ' · ' + esc(x.last.by) : '–') + '</td><td class="num">' + kw(x.owed) + '</td><td class="num b">' + (x.avail != null ? kc(x.avail) : '–') + '</td>' + (w ? '<td class="cyp-table__go">' + goIcon() + '</td>' : '') + '</tr>';
   });
@@ -1893,23 +1944,42 @@ function comStrip(acct) {
   var L = decList('C').filter(f), last = wr.length === 1 && R.length === 1 ? wr[0].last : null;
   var st = function (id, bad, label, fig, note) { return '<div class="cyp-stat' + (bad ? ' bad' : '') + '" id="' + id + '"><span class="cyp-stat__label">' + label + '</span><span class="cyp-stat__figure num">' + fig + '</span><span class="cyp-stat__note num">' + note + '</span></div>'; };
   return '<div class="fin-strip" id="com-strip" role="group" aria-label="' + (acct ? esc(acctName(acct)) : 'Commercial part') + '">' +
-    st('cs-budget', false, 'Budget', '–', 'No budget yet · paid ' + money(r2(paid)) + ' since ' + day(cf)) +
-    st('cs-cash', wr.length && av < 0, acct ? 'Available on the account' : 'Available on the accounts', wr.length ? (av < 0 ? 'short ' + money(-r2(av)) : money(r2(av))) : 'not written',
-      wr.length ? 'balance ' + money(r2(bal)) + (last ? ', ' + day(last.day) : '') + ' · approved, not paid ' + money(r2(ow)) + (wr.length < R.length ? ' · ' + (R.length - wr.length) + ' not written' : '') : 'Write it in Funding') +
-    st('cs-dec', false, 'To decide', String(L.length), money(r2(sumR(L)))) + '</div>';
+    st('cs-budget', false, 'Budget', '–', 'No budget yet · paid ' + moneyR(r2(paid)) + ' since ' + day(cf)) +
+    st('cs-cash', wr.length && av < 0, acct ? 'Available on the account' : 'Available on the accounts', wr.length ? (av < 0 ? 'short ' + moneyR(-r2(av)) : moneyR(r2(av))) : 'not written',
+      wr.length ? 'balance ' + moneyR(r2(bal)) + (last ? ', ' + day(last.day) : '') + ' · approved, not paid ' + moneyR(r2(ow)) + (wr.length < R.length ? ' · ' + (R.length - wr.length) + ' not written' : '') : 'Write it in Funding') +
+    st('cs-dec', false, 'To decide', String(L.length), moneyR(r2(sumR(L)))) + '</div>';
 }
 /* this week and next week at a glance: what is to decide, approved, moved, refused, still in review (Stefano, 2/12) */
+/* what is left on the account (social: the cash) after what is approved and not paid; null when nobody wrote it */
+function availFor(part, acct) {
+  if (part === 'S') return decData().avail;
+  var R = acctRows('C').filter(function (x) { return (!acct || x.id === acct) && x.now; });
+  return R.length ? r2(R.reduce(function (n, x) { return n + x.avail; }, 0)) : null;
+}
+function weekFlow(part, acct, ok, dec, later) {
+  var av = availFor(part, acct), app = r2(ok.reduce(function (n, r) { return n + r.amount; }, 0)), td = r2(dec.reduce(function (n, r) { return n + recOf(r); }, 0)), mv = r2(later.reduce(function (n, r) { return n + askedOf(r); }, 0));
+  var ln = function (id, label, v, cls) { return '<div id="' + id + '"' + (cls ? ' class="' + cls + '"' : '') + '><span>' + label + '</span><span class="k num">' + v + '</span></div>'; };
+  if (av == null) return '<div class="fin-flow" id="wk-flow">' + ln('wf-start', 'Available this week', 'not known', 'm') + ln('wf-ok', '− Approved', moneyR(app)) + '</div>';
+  var left = av, start = r2(av + app), after = r2(left - td);
+  return '<div class="fin-flow" id="wk-flow">' + ln('wf-start', 'Available this week', moneyR(start)) + ln('wf-ok', '− Approved', moneyR(app)) + ln('wf-left', '= Left', moneyR(left), 'tot' + (left < 0 ? ' bad' : '')) +
+    (dec.length ? ln('wf-after', 'If all to decide is approved', moneyR(after), after < 0 ? 'bad' : 'm') : '') + (later.length ? ln('wf-moved', 'Moved to next week', moneyR(mv), 'm') : '') + '</div>';
+}
 function weekBoard(part, acct) {
   var f = inView(part, acct), wk = finWeekKey(today()), nx = finAddDays(wk, 7), d = weekDecided(wk), T = trackList().filter(function (o) { return f(o.r); });
   var dec = decList(part).filter(f), ok = d.ok.filter(f), later = d.later.filter(f), no = d.no.filter(f), back = d.rev.filter(f), rev = T.map(function (o) { return o.r; }), late = T.filter(function (o) { return o.w.late; }).length;
-  var K = function (l, g) { return money(r2(l.reduce(function (n, r) { return n + g(r); }, 0))); }, A = function (r) { return r.amount; };
+  var K = function (l, g) { return moneyR(r2(l.reduce(function (n, r) { return n + g(r); }, 0))); }, A = function (r) { return r.amount; };
   var row = function (id, cls, label, l, g, main, extra) { return '<div class="fin-wrow' + (main ? ' main' : '') + '" id="' + id + '"><i class="dot ' + cls + '" aria-hidden="true"></i><span>' + label + (extra || '') + '</span><span class="n num">' + l.length + '</span><span class="k num">' + K(l, g) + '</span></div>'; };
   var bar = function (parts) { var t = parts.reduce(function (n, x) { return n + x[1]; }, 0); return '<div class="fin-bar" aria-hidden="true">' + parts.filter(function (x) { return x[1]; }).map(function (x) { return '<i class="' + x[0] + '" style="width:' + (100 * x[1] / t).toFixed(2) + '%"></i>'; }).join('') + '</div>'; };
   return '<div class="fin-weeks" id="dec-sum"><section class="fin-week" id="wk-this" aria-label="This week"><h2>This week <span class="s">' + day(wk) + ' – ' + day(finAddDays(wk, 6)) + '</span></h2>' +
     bar([['c-dec', dec.length], ['c-ok', ok.length], ['c-next', later.length], ['c-no', no.length], ['c-back', back.length]]) +
-    row('wk-dec', 'c-dec', 'To decide', dec, recOf, true) + row('wk-ok', 'c-ok', 'Approved', ok, A) + row('wk-moved', 'c-next', 'Moved to next week', later, askedOf) + row('wk-no', 'c-no', 'Not approved', no, askedOf) + (back.length ? row('wk-back', 'c-back', 'Sent back', back, askedOf) : '') + '</section>' +
+    row('wk-dec', 'c-dec', 'To decide', dec, recOf, true) + row('wk-ok', 'c-ok', 'Approved', ok, A) + row('wk-moved', 'c-next', 'Moved to next week', later, askedOf) + row('wk-no', 'c-no', 'Not approved', no, askedOf) + (back.length ? row('wk-back', 'c-back', 'Sent back', back, askedOf) : '') + weekFlow(part, acct, ok, dec, later) + '</section>' +
     '<section class="fin-week" id="wk-coming" aria-label="Next week"><h2>Next week <span class="s">' + day(nx) + ' – ' + day(finAddDays(nx, 6)) + '</span></h2>' +
     bar([['c-next', later.length], ['c-rev', rev.length]]) + row('wn-moved', 'c-next', 'Moved from this week', later, askedOf) + row('wn-rev', 'c-rev', 'Still in review', rev, askedOf, false, late ? ' <span class="cyp-tag cyp-tag--danger">' + late + ' late</span>' : '') + '</section></div>';
+}
+/* the line on the closed fold: what the person would read inside */
+function decSum(list) {
+  var n = (list || []).length, av = availFor(curPart(), curAcct());
+  return plural(n, 'request', 'requests') + ' · ' + moneyR(r2(sumR(list || []))) + (av != null ? ' · available ' + moneyR(av) : '');
 }
 function scrDec() {
   if (dirPart()) {
@@ -1917,19 +1987,22 @@ function scrDec() {
     var h = '<main><h1>Weekly decisions</h1>' + partBar();
     if (part === 'C') {
       var cl = decList('C').filter(inView('C', acct));
-      h += comStrip(acct) + weekBoard('C', acct);
-      if (!acct) h += acctTable('C', false, 'dec-accts') + comScen(cl, 'dec-cscen');
-      return h + '<h2 class="heading-3" id="dec-list-title">To decide</h2>' + decTable(cl, can) + trackTable('C', acct) + '</main>';
+      var cframe = weekBoard('C', acct) + (acct ? '' : acctTable('C', false, 'dec-accts') + comScen(cl, 'dec-cscen'));
+      var chead = '<h2 class="heading-3" id="dec-list-title">To decide</h2>' + decTable(cl, can);
+      if (!isWide()) return h + comStrip(acct) + chead + fold('dec-money', 'The week and the accounts', cframe, decSum(cl)) + trackTable('C', acct) + '</main>';
+      return h + comStrip(acct) + cframe + chead + trackTable('C', acct) + '</main>';
     }
-    h += moneyStrip(d) + weekBoard('S', '');
-    if (can) h += '<button type="button" class="cyp-btn btn" id="dec-emg" data-a="emgNew">' + di('triangle-alert') + 'Emergency request</button>';
-    if (canConfirm() && drafts().length) h += '<button type="button" class="cyp-btn btn" id="over-plan" data-a="planOpen">Spending plan: ' + plural(drafts().length, 'change', 'changes') + ' to confirm</button>';
+    h += moneyStrip(d) + (isWide() ? weekBoard('S', '') : '');
+    var semg = '';
+    if (can || (canConfirm() && drafts().length)) semg = '<div class="btns">' + (can ? '<button type="button" class="cyp-btn btn" id="dec-emg" data-a="emgNew">' + di('triangle-alert') + 'Emergency request</button>' : '') + (canConfirm() && drafts().length ? '<button type="button" class="cyp-btn btn" id="over-plan" data-a="planOpen">Spending plan: ' + plural(drafts().length, 'change', 'changes') + ' to confirm</button>' : '') + '</div>';
+    var sc = '';
     if (d.list.length) {
       var nsel = d.scen[3].list.length;
-      h += '<h2 class="heading-3" id="scen-title">Scenarios</h2>' + scenTable(d.scen, 'scen');
-      h += '<div class="btns">' + (can ? '<button type="button" class="cyp-btn btn" id="scen-ok" data-a="scenOpen">Approve a scenario</button>' : '') + '<button type="button" class="cyp-btn btn" id="scen-pick" data-a="pickOpen">Choose for Custom' + (nsel ? ' (' + nsel + ')' : '') + '</button></div>';
+      sc = '<h2 class="heading-3" id="scen-title">Approve by priority</h2>' + scenTable(d.scen, 'scen') +
+        '<div class="btns">' + (can ? '<button type="button" class="cyp-btn btn" id="scen-ok" data-a="scenOpen">Approve a scenario</button>' : '') + '<button type="button" class="cyp-btn btn" id="scen-pick" data-a="pickOpen">Choose for Custom' + (nsel ? ' (' + nsel + ')' : '') + '</button></div>';
     }
-    return h + '<h2 class="heading-3" id="dec-list-title">To decide</h2>' + decTable(d.list, can) + trackTable('S', '') + '</main>';
+    if (!isWide()) return h + '<h2 class="heading-3" id="dec-list-title">To decide</h2>' + decTable(d.list, can) + fold('dec-money', 'The week and the scenarios', weekBoard('S', '') + sc, decSum(d.list)) + semg + trackTable('S', '') + '</main>';
+    return h + semg + '<h2 class="heading-3" id="dec-list-title">To decide</h2>' + decTable(d.list, can) + sc + trackTable('S', '') + '</main>';
   }
   return scrDecOld();
 }
@@ -1942,7 +2015,7 @@ function scrDecOld() {
     return h + decTable(com, can) + '</main>';
   }
   var L = trackList(), late = L.filter(function (o) { return o.w.late; }).length;
-  h += '<table class="cyp-table" id="dec-sum"><caption>This week</caption><thead><tr><th scope="col" aria-label="What"></th><th scope="col" class="num">Requests</th><th scope="col" class="num">Kwacha</th></tr></thead><tbody>' +
+  h += '<table class="cyp-table" id="dec-sum"><caption>This week</caption><thead><tr><th scope="col"><span class="fin-sr">What</span></th><th scope="col" class="num">Requests</th><th scope="col" class="num">Kwacha</th></tr></thead><tbody>' +
     '<tr><th scope="row">To decide, reviewed</th><td class="num b">' + d.list.length + '</td><td class="num b">' + kw(d.total) + '</td></tr>' +
     '<tr><th scope="row">Not with you yet' + (late ? ' <span class="cyp-tag cyp-tag--danger">' + late + ' late</span>' : '') + '</th><td class="num">' + L.length + '</td><td class="num">' + kw(sumOf(L.map(function (o) { return o.r; }))) + '</td></tr></tbody></table>';
   if (can) h += '<button type="button" class="cyp-btn btn" id="dec-emg" data-a="emgNew">' + di('triangle-alert') + 'Emergency request</button>';
@@ -1964,7 +2037,7 @@ function unpaidList() { var wk = finWeekKey(today()); return V().requests.filter
 function unpaidTable(can) {
   var L = unpaidList();
   if (!L.length) return '';
-  var h = '<div class="cyp-scroll"><table class="cyp-table cyp-table--dense fin-reqs" id="dec-unpaid"><caption>Approved before, not paid yet</caption><thead><tr><th scope="col">Request</th><th scope="col">Approved on</th><th scope="col" class="num">Amount</th>' + (can ? '<th scope="col" aria-label="Undo"></th>' : '') + '</tr></thead><tbody>';
+  var h = '<div class="cyp-scroll"><table class="cyp-table cyp-table--dense fin-reqs" id="dec-unpaid"><caption>Approved before, not paid yet</caption><thead><tr><th scope="col">Request</th><th scope="col">Approved on</th><th scope="col" class="num">Amount</th>' + (can ? '<th scope="col"><span class="fin-sr">Undo</span></th>' : '') + '</tr></thead><tbody>';
   L.forEach(function (r) { h += '<tr><td><b>' + esc(r.what) + '</b><div class="s m">' + reqNo(r) + ' · ' + esc(secName(r.section)) + '</div></td><td>' + (r.decidedAt ? day(finToday(r.decidedAt)) : '–') + '</td><td class="num">' + kw(r.amount) + '</td>' + (can ? '<td><button type="button" class="cyp-btn btn" data-a="undo" data-id="' + esc(r.id) + '">Undo</button></td>' : '') + '</tr>'; });
   return h + '</tbody><tfoot><tr><th scope="row" colspan="2">' + plural(L.length, 'request', 'requests') + '</th><td class="num">' + kw(L.reduce(function (n, r) { return n + r.amount; }, 0)) + '</td>' + (can ? '<td></td>' : '') + '</tr></tfoot></table></div>';
 }
@@ -1984,18 +2057,32 @@ function decFilters(all) {
     field('Advice', 'dq-adv', '<select class="cyp-input in" id="dq-adv" data-f="qAdv" data-r="1">' + options([['', 'All'], ['yes', 'Approve'], ['no', 'Do not approve'], ['none', 'Not reviewed']], f.qAdv || '') + '</select>') + '</div>' +
     (on ? '<button type="button" class="cyp-btn btn" id="dq-clear" data-a="decClear">Show all the requests</button>' : '');
 }
+function cardBud(r) { var b = budStatus(r); return b === 'Within' ? '<span class="cyp-tag cyp-tag--ok">' + di('check') + 'Within the budget</span>' : b.indexOf('Over by') >= 0 ? '<span class="cyp-tag cyp-tag--danger">' + b.replace(/<[^>]+>/g, '') + '</span>' : '<span class="cyp-tag cyp-tag--warn">Not in the budget</span>'; }
+function decCard(r, can) {
+  var p = r.prio || 'P3', rec = recOf(r), ask = askedOf(r), adv = r.revBy ? esc(r.revBy) + ': ' + esc(r.revJust || r.revNote || 'no comment') : isFixedReq(r) ? 'Fixed cost' : r.selfRev || accAsked(r) ? 'Asked by the Reviewer' : r.plan || r.month ? 'From the plan' : '';
+  return '<tr class="tap cyp-tr--link fin-dcard p-' + p + '" data-a="decOpen" data-id="' + esc(r.id) + '">' +
+    '<td class="dk-top"><span class="fin-pr ' + p + '">' + p + '</span>' + (natureOf(r) !== 'Routine' ? natTag(r) : '') + '<span>' + esc(secName(r.section)) + ' · ' + reqNo(r) + (r.status === 'Next week' ? ' · moved from last week' : '') + '</span></td>' +
+    '<td class="dk-what">' + esc(r.what) + '</td><td class="dk-amt num">' + moneyR(rec) + (Math.abs(rec - ask) > 0.005 ? '<div class="s">asked ' + moneyR(ask) + '</div>' : '') + '</td>' +
+    '<td class="dk-info">' + cardBud(r) + '<span>Line ' + lineCell(r) + '</span><span>Needed ' + day(r.needed) + '</span></td>' +
+    (r.revRec === 'no' || adv ? '<td class="dk-rev">' + (r.revRec === 'no' ? '<b class="cyp-text-danger">Reviewer: do not approve.</b> ' : '') + adv + '</td>' : '') +
+    (can ? '<td class="dk-act"><div class="btns"><button type="button" class="cyp-btn cyp-btn--primary btn pri" data-a="quickOk" data-id="' + esc(r.id) + '">' + di('check') + 'Approve ' + moneyR(rec) + '</button>' +
+      '<button type="button" class="cyp-btn btn" data-a="quickNote" data-id="' + esc(r.id) + '" data-k="Next week">Next week</button><button type="button" class="cyp-btn cyp-btn--no btn" data-a="quickNote" data-id="' + esc(r.id) + '" data-k="Not approved">No</button>' +
+      '<button type="button" class="cyp-btn btn" data-a="decOpen" data-id="' + esc(r.id) + '">Details</button></div></td>' : '') + '</tr>';
+}
 function decTable(list, can) {
   var all = list; list = decFilt(all);
-  var h = decFilters(all) + '<div class="cyp-scroll"><table class="cyp-table cyp-table--dense fin-reqs" id="dec-list"><caption>' + (list.length === all.length ? 'Requests to decide' : 'Requests to decide · ' + list.length + ' of ' + all.length + ' shown') + '</caption><thead><tr><th scope="col">Request</th><th scope="col">Line</th><th scope="col" class="num">Asked</th><th scope="col" class="num">Recom.</th><th scope="col">Prio</th><th scope="col">Nature</th><th scope="col">Budget</th><th scope="col">Reviewer</th><th class="cyp-table__go" aria-label="Open"></th></tr></thead><tbody>';
+  var fon = S.ui.form.qDept || S.ui.form.qLine || S.ui.form.qPrio || S.ui.form.qNat || S.ui.form.qAdv;
+  list = list.slice().sort(function (a, b) { return (a.prio || 'P3') < (b.prio || 'P3') ? -1 : (a.prio || 'P3') > (b.prio || 'P3') ? 1 : String(a.needed) < String(b.needed) ? -1 : 1; });
+  var h = '<details class="fin-more" id="dec-filters-box"' + (fon ? ' open' : '') + '><summary>' + di('search') + 'Filter' + (fon ? ' · on' : '') + '</summary>' + decFilters(all) + '</details><div><table class="cyp-table fin-reqs" id="dec-list"><caption class="fin-sr">' + (list.length === all.length ? 'Requests to decide' : 'Requests to decide · ' + list.length + ' of ' + all.length + ' shown') + '</caption><thead><tr><th scope="col">Request</th><th scope="col">Line</th><th scope="col" class="num">Asked</th><th scope="col" class="num">Recom.</th><th scope="col">Prio</th><th scope="col">Nature</th><th scope="col">Budget</th><th scope="col">Reviewer</th><th class="cyp-table__go"><span class="fin-sr">Open</span></th></tr></thead><tbody>';
   if (!list.length) h += '<tr><td colspan="9">' + (all.length ? 'No request with these filters.' : 'Nothing to decide.') + '</td></tr>';
-  var tf = list.length ? '<tfoot><tr><th scope="row" colspan="2">Total: ' + plural(list.length, 'request', 'requests') + '</th><td class="num">' + kw(list.reduce(function (n, r) { return n + askedOf(r); }, 0)) + '</td><td class="num b">' + kw(sumR(list)) + '</td><td colspan="5"></td></tr></tfoot>' : '';
+  var tf = list.length ? '<tfoot><tr><th scope="row">Total: ' + plural(list.length, 'request', 'requests') + '</th><td class="num b" id="dec-total">' + moneyR(sumR(list)) + '</td></tr></tfoot>' : '';
   list.forEach(function (r) {
-    h += '<tr class="tap cyp-tr--link"' + lk('decOpen', r.id) + '><td><b>' + esc(r.what) + '</b><div class="s m">' + reqNo(r) + ' · ' + esc(secName(r.section)) + (r.status === 'Next week' ? ' · deferred' : '') + acctCell(r) + '</div></td><td>' + lineCell(r) + '</td><td class="num">' + kw(askedOf(r)) + '</td><td class="num">' + (r.rec != null ? '<b>' + kw(r.rec) + '</b>' : '–') + '</td><td>' + esc(r.prio || '–') + '</td><td>' + natTag(r) + '</td><td>' + budStatus(r) + '</td><td class="s">' + (r.revRec === 'no' ? '<span class="cyp-text-danger b">Do not approve.</span> ' : '') + (r.revBy ? esc(r.revJust || r.revNote || 'No comment') : isFixedReq(r) ? 'Fixed cost' : r.selfRev || accAsked(r) ? 'Asked by the Reviewer' : r.plan || r.month ? 'From the plan' : '–') + '</td><td class="cyp-table__go">' + goIcon() + '</td></tr>';
+    h += decCard(r, can);
   });
   h += '</tbody>' + tf + '</table></div>';
   var wk = finWeekKey(today()), done = V().requests.filter(function (r) { return (r.status === 'Approved' || r.status === 'Paid' || r.status === 'Next week' || r.status === 'Not approved' || r.status === 'To revise' || (r.status === 'Review' && r.noteBy === 'director')) && r.decidedAt && finWeekKey(finToday(r.decidedAt)) === wk; });
   if (done.length) {
-    h += '<div class="cyp-scroll"><table class="cyp-table cyp-table--dense fin-reqs" id="dec-done"><caption>Decided this week</caption><thead><tr><th scope="col">Request</th><th scope="col">Day</th><th scope="col">Decision</th><th scope="col" class="num">Amount</th>' + (can ? '<th scope="col" aria-label="Undo"></th>' : '') + '</tr></thead><tbody>';
+    h += '<div class="cyp-scroll"><table class="cyp-table cyp-table--dense fin-reqs" id="dec-done"><caption>Decided this week</caption><thead><tr><th scope="col">Request</th><th scope="col">Day</th><th scope="col">Decision</th><th scope="col" class="num">Amount</th>' + (can ? '<th scope="col"><span class="fin-sr">Undo</span></th>' : '') + '</tr></thead><tbody>';
     done.forEach(function (r) { h += '<tr><td><b>' + esc(r.what) + '</b><div class="s m">' + reqNo(r) + ' · ' + esc(secName(r.section)) + '</div></td><td>' + (r.decidedAt ? day(finToday(r.decidedAt)) : '–') + '</td><td>' + (r.status === 'Review' ? '<span class="cyp-tag">Sent back for revision</span>' : pill(r)) + '</td><td class="num">' + kw(r.amount) + (r.asked != null ? '<div class="s m">of ' + kw(r.asked) + '</div>' : '') + '</td>' + (can ? '<td>' + (r.status === 'Review' || r.status === 'Paid' || (r.pays && r.pays.length) ? '' : '<button type="button" class="cyp-btn btn" data-a="undo" data-id="' + esc(r.id) + '">Undo</button>') + '</td>' : '') + '</tr>'; });
     h += '</tbody></table></div>';
   }
@@ -2005,26 +2092,30 @@ function decTable(list, can) {
 function scrFund() {
   if (curPart() === 'C') return scrFundC();
   var f = S.ui.form, ym = f.fym || today().slice(0, 7), mb = monthOf(ym), mm = monthMoney(ym), s = V().settings, can = S.me.role === 'accountant' || S.me.role === 'director' || !!S.me.admin, eu = (s.monthEur || {})[ym], log = (s.monthLog || {})[ym] || [];
+  var mon = '', acc = '';
   var h = '<main>' + partBar() + '<div class="cyp-pager"><button type="button" class="cyp-btn btn" data-a="fundMove" data-id="-1" aria-label="Month before">' + di('chevron-left') + 'Before</button><h1 class="cyp-pager__now">' + mb.name + ' ' + ym.slice(0, 4) + '</h1><button type="button" class="cyp-btn btn" data-a="fundMove" data-id="1" aria-label="Month after">After' + di('chevron-right') + '</button></div>' + moneyStrip() + '<div class="s m">Funding &amp; Cash · in Kwacha</div>';
-  h += '<table class="cyp-table" id="fund-month"><caption>Expected funding, ' + mb.name + '</caption><tbody>' +
+  mon += '<table class="cyp-table" id="fund-month"><caption>Expected funding, ' + mb.name + '</caption><tbody>' +
     kvRow('Expected for the month', mm.exp != null ? '<b>' + kw(mm.exp) + '</b>' + (eu ? '<div class="s m">€ ' + kw(eu.eur) + ' × ' + kw(eu.rate) + '</div>' : '') : mm.ind != null ? kw(mm.ind) + ' <span class="s m">indicative</span>' : 'not written', 'fund-exp') +
     kvRow('Received in the month', kw(mm.rec)) + kvRow('Still expected', mm.toCome != null ? kw(mm.toCome) : '–') + '</tbody></table>';
-  if (can) h += '<button type="button" class="cyp-btn btn" id="fund-change" data-a="monExp" data-id="' + ym + '">' + (mm.exp != null ? 'Revise the expected funding' : 'Write the expected funding') + '</button>';
-  if (log.length > 1) h += '<div class="cyp-scroll"><table class="cyp-table cyp-table--dense fin-reqs" id="fund-log"><caption>Revisions</caption><thead><tr><th scope="col">Day</th><th scope="col">By</th><th scope="col" class="num">Expected</th></tr></thead><tbody>' + log.slice().reverse().map(function (x) { return '<tr><td>' + day(finToday(x.at)) + '</td><td>' + esc(x.by) + '</td><td class="num">' + (x.amount == null ? 'removed' : kw(x.amount)) + '</td></tr>'; }).join('') + '</tbody></table></div>';
+  if (can) mon += '<button type="button" class="cyp-btn btn" id="fund-change" data-a="monExp" data-id="' + ym + '">' + (mm.exp != null ? 'Revise the expected funding' : 'Write the expected funding') + '</button>';
+  if (log.length > 1) mon += '<div class="cyp-scroll"><table class="cyp-table cyp-table--dense fin-reqs" id="fund-log"><caption>Revisions</caption><thead><tr><th scope="col">Day</th><th scope="col">By</th><th scope="col" class="num">Expected</th></tr></thead><tbody>' + log.slice().reverse().map(function (x) { return '<tr><td>' + day(finToday(x.at)) + '</td><td>' + esc(x.by) + '</td><td class="num">' + (x.amount == null ? 'removed' : kw(x.amount)) + '</td></tr>'; }).join('') + '</tbody></table></div>';
   /* the weeks are part of the month: what is expected in the weeks comes out of what is expected for the month */
   var weeks = monthWeeks(ym), te = 0, tr = 0, tp = 0;
-  h += '<div class="cyp-scroll"><table class="cyp-table cyp-table--dense fin-reqs" id="fund-weeks"><caption>Weeks of ' + mb.name + '</caption><thead><tr><th scope="col">Week of</th><th scope="col" class="num">Expected</th><th scope="col" class="num">Received</th><th scope="col" class="num">Paid</th>' + (can ? '<th class="cyp-table__go" aria-label="Change"></th>' : '') + '</tr></thead><tbody>';
+  mon += '<div class="cyp-scroll"><table class="cyp-table cyp-table--dense fin-reqs" id="fund-weeks"><caption>Weeks of ' + mb.name + '</caption><thead><tr><th scope="col">Week of</th><th scope="col" class="num">Expected</th><th scope="col" class="num">Received</th><th scope="col" class="num">Paid</th>' + (can ? '<th class="cyp-table__go"><span class="fin-sr">Change</span></th>' : '') + '</tr></thead><tbody>';
   weeks.forEach(function (wk) {
     var e = (s.weeksExp || {})[wk], rc = s.weeks[wk], pd = r2(sumOf(weekPays(wk))), rd = (s.weeksDate || {})[wk];
     te += e || 0; tr += rc || 0; tp += pd;
-    h += '<tr' + (can ? ' class="tap cyp-tr--link"' + lk('wkFund', wk) : '') + '><td>' + day(wk) + (wk === finWeekKey(today()) ? ' <span class="s m">this week</span>' : '') + '</td><td class="num">' + (e != null ? kw(e) : '–') + '</td><td class="num">' + (rc != null ? kw(rc) + (rd ? '<div class="s m">' + day(rd) + '</div>' : '') : '–') + '</td><td class="num">' + kw(pd) + '</td>' + (can ? '<td class="cyp-table__go">' + goIcon() + '</td>' : '') + '</tr>';
+    mon += '<tr' + (can ? ' class="tap cyp-tr--link"' + lk('wkFund', wk) : '') + '><td>' + day(wk) + (wk === finWeekKey(today()) ? ' <span class="s m">this week</span>' : '') + '</td><td class="num">' + (e != null ? kw(e) : '–') + '</td><td class="num">' + (rc != null ? kw(rc) + (rd ? '<div class="s m">' + day(rd) + '</div>' : '') : '–') + '</td><td class="num">' + kw(pd) + '</td>' + (can ? '<td class="cyp-table__go">' + goIcon() + '</td>' : '') + '</tr>';
   });
-  h += '</tbody><tfoot><tr><th scope="row">Total</th><td class="num">' + kw(r2(te)) + '</td><td class="num">' + kw(r2(tr)) + '</td><td class="num">' + kw(r2(tp)) + '</td>' + (can ? '<td></td>' : '') + '</tr></tfoot></table></div>';
-  if (mm.exp != null) { var gap = r2(mm.exp - te); h += '<div class="s num' + (gap < 0 ? ' cyp-text-danger b' : '') + '" id="fund-gap">' + (gap > 0 ? 'Not placed in a week yet: ' + money(gap) : gap < 0 ? 'The weeks are more than the month by ' + money(-gap) : 'The weeks add up to the month.') + '</div>'; }
+  mon += '</tbody><tfoot><tr><th scope="row">Total</th><td class="num">' + kw(r2(te)) + '</td><td class="num">' + kw(r2(tr)) + '</td><td class="num">' + kw(r2(tp)) + '</td>' + (can ? '<td></td>' : '') + '</tr></tfoot></table></div>';
+  if (mm.exp != null) { var gap = r2(mm.exp - te); mon += '<div class="s num' + (gap < 0 ? ' cyp-text-danger b' : '') + '" id="fund-gap">' + (gap > 0 ? 'Not placed in a week yet: ' + money(gap) : gap < 0 ? 'The weeks are more than the month by ' + money(-gap) : 'The weeks add up to the month.') + '</div>'; }
   /* the accounts, read on the bank statements every Monday (Chiwele, 1/12) */
   var c = cashNow(), ow = owed(isSoc), av = c ? r2(c.amount - ow) : null;
   h += '<h2 class="heading-3" id="fund-accts-title">Bank accounts today</h2>' + acctTable('S', true, 'fund-soc') + (dirPart() ? '' : acctTable('C', true, 'fund-com'));
-  h += '<div class="s m" id="fund-basis">' + (c && c.count ? 'Social: from the balance written on ' + day(c.count.day) + ' by ' + esc(c.count.by) + ': ' + money(c.count.amount) + ', plus the money received, less what the social part paid after it.' : c ? 'Social: calculated from the money received less what was paid, from the week of ' + day(c.from) + '.' : 'Social: write the money received or the balance of the account.') + ' A commercial account counts its balance less what it paid after that day; what comes in appears on the next statement.</div>';
+  if (0) h += '<div class="s m" id="fund-basis">' + (c && c.count ? 'Social: from the balance written on ' + day(c.count.day) + ' by ' + esc(c.count.by) + ': ' + money(c.count.amount) + ', plus the money received, less what the social part paid after it.' : c ? 'Social: calculated from the money received less what was paid, from the week of ' + day(c.from) + '.' : 'Social: write the money received or the balance of the account.') + ' A commercial account counts its balance less what it paid after that day; what comes in appears on the next statement.</div>';
+  /* beta 1.18: on the phone the balances written every Monday come before the month */
+  if (isWide()) h += mon + acc;
+  else h += acc + fold('fund-month', 'Expected funding, ' + mb.name, mon, mm.exp != null ? kw(mm.exp) : 'not written');
   h += unpaidTable(S.me.role === 'director');
   return h + '</main>';
 }
@@ -2053,8 +2144,8 @@ function budRows() {
   return { L: L, notRev: r2(notRev), cf: cf };
 }
 /* the money of a line in the order of its life: budget, paid, approved not paid, what is left; then what waits for a decision (Stefano, 30/11) */
-function budCells(b, x) { var left = r2(b - x.paid - x.com), after = r2(left - x.pend); return '<td class="num">' + kw(b) + '</td><td class="num">' + kw(r2(x.paid)) + '</td><td class="num">' + kw(r2(x.com)) + '</td><td class="num b">' + kc(left, 'over ') + '</td><td class="num">' + kw(r2(x.pend)) + '</td><td class="num">' + kc(after, 'over ') + '</td>'; }
-function budHead(first) { return '<thead><tr><th scope="col">' + first + '</th><th scope="col" class="num">Budget</th><th scope="col" class="num">Paid</th><th scope="col" class="num">Approved, not paid</th><th scope="col" class="num">Left</th><th scope="col" class="num">Waiting for a decision</th><th scope="col" class="num">Left if approved</th><th class="cyp-table__go" aria-label="Open"></th></tr></thead>'; }
+function budCells(b, x) { if (b == null) return '<td class="num">–</td><td class="num">' + kw(r2(x.paid)) + '</td><td class="num">' + kw(r2(x.com)) + '</td><td class="num b">–</td><td class="num">' + kw(r2(x.pend)) + '</td><td class="num">–</td>'; var left = r2(b - x.paid - x.com), after = r2(left - x.pend); return '<td class="num">' + kw(b) + '</td><td class="num">' + kw(r2(x.paid)) + '</td><td class="num">' + kw(r2(x.com)) + '</td><td class="num b">' + kc(left, 'over ') + '</td><td class="num">' + kw(r2(x.pend)) + '</td><td class="num">' + kc(after, 'over ') + '</td>'; }
+function budHead(first) { return '<thead><tr><th scope="col">' + first + '</th><th scope="col" class="num">Budget</th><th scope="col" class="num">Paid</th><th scope="col" class="num">Approved, not paid</th><th scope="col" class="num">Left</th><th scope="col" class="num">Waiting for a decision</th><th scope="col" class="num">Left if approved</th><th class="cyp-table__go"><span class="fin-sr">Open</span></th></tr></thead>'; }
 function budKey() { return '<div class="cyp-note" id="bud-key"><div class="b">How to read the table</div><div class="s">Left = Budget − Paid − Approved, not paid: the money of the budget not used yet.</div><div class="s">Waiting for a decision: reviewed requests the Director has not decided yet. They are not taken off Left.</div><div class="s">Left if approved = Left − Waiting for a decision.</div></div>'; }
 function secSum(sc, B) { var x = { paid: 0, com: 0, pend: 0 }; sc.lines.forEach(function (l) { var y = B.L[l.id]; if (y) { x.paid += y.paid; x.com += y.com; x.pend += y.pend; } }); return x; }
 function scrBud() {
@@ -2065,7 +2156,7 @@ function scrBud() {
     var x = secSum(sc, B); tot.paid += x.paid; tot.com += x.com; tot.pend += x.pend;
     h += '<tr class="tap cyp-tr--link"' + lk('budSec', sc.code) + '><td><span class="sec">' + secDisc(sc.code) + esc(sc.name) + '</span></td>' + budCells(sc.total, x) + '<td class="cyp-table__go">' + goIcon() + '</td></tr>';
   });
-  var ex = B.L.none; if (ex) { tot.paid += ex.paid; tot.com += ex.com; tot.pend += ex.pend; h += '<tr id="bud-extra" class="tap cyp-tr--link"' + lk('budExtra', 'none') + '><td>Not in the budget</td>' + budCells(0, ex) + '<td class="cyp-table__go">' + goIcon() + '</td></tr>'; }
+  var ex = B.L.none; if (ex) { tot.paid += ex.paid; tot.com += ex.com; tot.pend += ex.pend; h += '<tr id="bud-extra" class="tap cyp-tr--link"' + lk('budExtra', 'none') + '><td>Not in the budget</td>' + budCells(null, ex) + '<td class="cyp-table__go">' + goIcon() + '</td></tr>'; }
   h += '</tbody><tfoot><tr><th scope="row">Total</th>' + budCells(FIN_BUDGET.total, tot) + '<td></td></tr></tfoot></table></div>';
   if (B.notRev) h += '<div class="s m">Not reviewed yet, no budget line: ' + money(B.notRev) + '</div>';
   return h + '</main>';
@@ -2090,7 +2181,7 @@ function scrBudC() {
   h += '</tbody></table></div>';
   if (acct) {
     var L = v.requests.filter(function (r) { return acctOf(r) === acct && r.status !== 'Cancelled' && r.needed >= cf; }).sort(function (a, b) { return a.needed < b.needed ? 1 : -1; });
-    h += '<div class="cyp-scroll"><table class="cyp-table cyp-table--dense fin-reqs" id="bud-com-reqs"><caption>Requests</caption><thead><tr><th scope="col">Request</th><th scope="col">Needed</th><th scope="col">Decision</th><th scope="col" class="num">Asked</th><th scope="col" class="num">Paid</th><th class="cyp-table__go" aria-label="Open"></th></tr></thead><tbody>' +
+    h += '<div class="cyp-scroll"><table class="cyp-table cyp-table--dense fin-reqs" id="bud-com-reqs"><caption>Requests</caption><thead><tr><th scope="col">Request</th><th scope="col">Needed</th><th scope="col">Decision</th><th scope="col" class="num">Asked</th><th scope="col" class="num">Paid</th><th class="cyp-table__go"><span class="fin-sr">Open</span></th></tr></thead><tbody>' +
       (L.length ? L.map(function (r) { return '<tr class="tap cyp-tr--link"' + lk('openReq', r.id) + '><td><b>' + esc(r.what) + '</b><div class="s m">' + reqNo(r) + ' · ' + esc(secName(r.section)) + '</div></td><td>' + day(r.needed) + '</td><td>' + pill(r) + '</td><td class="num">' + kw(askedOf(r)) + '</td><td class="num">' + kw(finPaid(r)) + '</td><td class="cyp-table__go">' + goIcon() + '</td></tr>'; }).join('') : '<tr><td colspan="6">No request yet.</td></tr>') + '</tbody></table></div>';
   }
   return h + '</main>';
@@ -2118,11 +2209,11 @@ function scrHist() {
   var h = '<main><div class="cyp-pager"><button type="button" class="cyp-btn btn" data-a="histMove" data-id="-1" aria-label="Week before">' + di('chevron-left') + 'Before</button><h1 class="cyp-pager__now">Week of ' + day(k) + '</h1><button type="button" class="cyp-btn btn" data-a="histMove" data-id="1" aria-label="Week after"' + (k >= now ? ' disabled' : '') + '>After' + di('chevron-right') + '</button></div><div class="s m">Expenditure history · in Kwacha</div>';
   var sm = function (l) { return r2(l.reduce(function (n, r) { return n + r.amount; }, 0)); };
   var hr = function (label, l) { return '<tr><th scope="row">' + label + '</th><td class="num">' + l.length + '</td><td class="num">' + kw(sm(l)) + '</td></tr>'; };
-  h += '<table class="cyp-table" id="hist-sum"><thead><tr><th scope="col" aria-label="What"></th><th scope="col" class="num">Requests</th><th scope="col" class="num">Kwacha</th></tr></thead><tbody>' +
+  h += '<table class="cyp-table" id="hist-sum"><thead><tr><th scope="col"><span class="fin-sr">What</span></th><th scope="col" class="num">Requests</th><th scope="col" class="num">Kwacha</th></tr></thead><tbody>' +
     '<tr><th scope="row">Received</th><td class="num">–</td><td class="num">' + (rc != null ? kw(rc) : '–') + '</td></tr><tr><th scope="row">Paid</th><td class="num">' + wp.length + '</td><td class="num">' + kw(r2(sumOf(wp))) + '</td></tr>' +
     hr('Approved', d.ok) + hr('Deferred', d.later) + hr('Not approved', d.no) + hr('Sent back', d.rev) + '</tbody></table>';
   var rows = [].concat(d.ok, d.later, d.no, d.rev);
-  h += '<div class="cyp-scroll"><table class="cyp-table cyp-table--dense fin-reqs" id="hist-list"><caption>Decided in the week</caption><thead><tr><th scope="col">Request</th><th scope="col">Day</th><th scope="col">Decision</th><th scope="col" class="num">Asked</th><th scope="col" class="num">Approved</th><th scope="col">By</th><th class="cyp-table__go" aria-label="Open"></th></tr></thead><tbody>';
+  h += '<div class="cyp-scroll"><table class="cyp-table cyp-table--dense fin-reqs" id="hist-list"><caption>Decided in the week</caption><thead><tr><th scope="col">Request</th><th scope="col">Day</th><th scope="col">Decision</th><th scope="col" class="num">Asked</th><th scope="col" class="num">Approved</th><th scope="col">By</th><th class="cyp-table__go"><span class="fin-sr">Open</span></th></tr></thead><tbody>';
   if (!rows.length) h += '<tr><td colspan="7">No decision in this week.</td></tr>';
   rows.forEach(function (r) { var ok = r.status === 'Approved' || r.status === 'Paid'; h += '<tr class="tap cyp-tr--link"' + lk('openReq', r.id) + '><td><b>' + esc(r.what) + '</b><div class="s m">' + reqNo(r) + ' · ' + esc(secName(r.section)) + (finPart(r.section) === 'C' ? ' · commercial' : '') + '</div></td><td>' + (r.decidedAt ? day(finToday(r.decidedAt)) : '–') + '</td><td>' + pill(r) + '</td><td class="num">' + kw(askedOf(r)) + '</td><td class="num">' + (ok ? kw(r.amount) : '–') + '</td><td>' + esc(r.decidedBy || '') + '</td><td class="cyp-table__go">' + goIcon() + '</td></tr>'; });
   h += '</tbody></table></div>';
@@ -2334,7 +2425,7 @@ function scrMore() {
   if (me.admin && S.cfg.mode === 'shared') h += '<button type="button" class="cyp-btn btn user" data-a="invite">' + ic('send') + '<span style="flex:1">Invite the staff</span></button>';
   if (me.role === 'accountant' && reviewOn()) {
     h += '<button type="button" class="cyp-btn btn user" id="more-pay" data-a="tab" data-id="pay">' + di('banknote') + '<span style="flex:1">To pay' + (V().requests.filter(function (r) { return r.status === 'Approved'; }).length ? ' (' + V().requests.filter(function (r) { return r.status === 'Approved'; }).length + ')' : '') + '</span></button>';
-    h += '<button type="button" class="cyp-btn btn user" id="more-rec" data-a="tab" data-id="rec">' + di('receipt') + '<span style="flex:1">To file</span></button>';
+    h += '<button type="button" class="cyp-btn btn user" id="more-rec" data-a="tab" data-id="rec">' + di('receipt') + '<span style="flex:1">To file' + (V().requests.filter(toFile).length ? ' (' + V().requests.filter(toFile).length + ')' : '') + '</span></button>';
   }
   if (socRev()) {
     h += '<button type="button" class="cyp-btn btn user" id="more-bud" data-a="tab" data-id="month">' + di('bar-chart-3') + '<span style="flex:1">Budget monitoring</span></button>';
@@ -2399,10 +2490,11 @@ function scrComments() {
   return h + '</main>';
 }
 
+var BACK_STEPS = ['Sent back by the reviewer', 'To revise', 'Sent back to the reviewer', 'Not approved', 'Next week', 'Decision undone'];
 function histHtml(hr) {
   var h = '';
   if ((hr.versions || []).length) h += '<div class="cyp-scroll"><table class="cyp-table cyp-table--dense fin-reqs" id="hi-ver"><caption>Earlier versions sent by who asked</caption><thead><tr><th scope="col">Sent</th><th scope="col">Request</th><th scope="col" class="num">Amount</th></tr></thead><tbody>' + hr.versions.map(function (v2) { return '<tr><td>' + day(dayOf(v2.at)) + '</td><td>' + esc(v2.what) + (v2.items ? '<div class="s m">' + v2.items.map(function (it) { return esc(it.what) + ' ' + kw(it.qty) + ' at ' + kw(it.price); }).join(' · ') + '</div>' : '') + '</td><td class="num">' + kw(v2.amount) + '</td></tr>'; }).join('') + '</tbody></table></div>';
-  h += '<div class="cyp-scroll"><table class="cyp-table cyp-table--dense fin-reqs" id="hi-trail"><caption>Steps</caption><thead><tr><th scope="col">When</th><th scope="col">Who</th><th scope="col">What</th></tr></thead><tbody>' + ((hr.trail || []).length ? hr.trail.slice().reverse().map(function (s2) { return '<tr><td class="fin-d">' + when(s2.at) + '</td><td>' + esc(s2.by) + '</td><td class="fin-txt">' + esc(s2.what) + (s2.detail && !(finPrivate(S.me, hr) && FIN_PRIVATE_STEPS.indexOf(s2.what) >= 0) ? '<div class="s m">' + esc(s2.detail) + '</div>' : '') + '</td></tr>'; }).join('') : '<tr><td colspan="3">Steps are kept from 25 Nov 2026.</td></tr>') + '</tbody></table></div>';
+  h += '<div class="cyp-scroll"><table class="cyp-table cyp-table--dense fin-reqs" id="hi-trail"><caption>Steps</caption><thead><tr><th scope="col">When</th><th scope="col">Who</th><th scope="col">What</th></tr></thead><tbody>' + ((hr.trail || []).length ? hr.trail.slice().reverse().map(function (s2) { return '<tr><td class="fin-d">' + when(s2.at) + '</td><td>' + esc(s2.by) + '</td><td class="fin-txt">' + esc(s2.what) + (s2.detail && !(finPrivate(S.me, hr) && FIN_PRIVATE_STEPS.indexOf(s2.what) >= 0) ? (BACK_STEPS.indexOf(s2.what) >= 0 ? '<div class="fin-why"><b>Reason:</b> ' + esc(s2.detail) + '</div>' : '<div class="s m">' + esc(s2.detail) + '</div>') : '') + '</td></tr>'; }).join('') : '<tr><td colspan="3">Steps are kept from 25 Nov 2026.</td></tr>') + '</tbody></table></div>';
   return h;
 }
 /* ---- windows that open over the screen ---- */
@@ -2480,6 +2572,7 @@ function modal() {
     var dskip = dr.status === 'Review' && dr.noteBy !== 'director', dcan = S.me.role === 'director' && (dr.status === 'Waiting' || dr.status === 'Next week' || dskip), dw = whereOf(dr);
     h += '<div class="row"><h1>' + reqNo(dr) + '</h1>' + (S.me.role === 'director' && dr.status === 'Waiting' ? '' : pill(dr)) + '</div><div class="b">' + esc(dr.what) + '</div><div class="big num" id="dc-money">' + money(askedOf(dr)) + ' asked' + (dr.rec != null ? ' · <b>' + money(dr.rec) + ' recommended</b>' : '') + '</div>' +
       (dw.place !== 'done' && !(S.me.role === 'director' && dw.place === 'director') ? '<div class="s' + (dw.late ? ' cyp-text-danger b' : '') + '" id="dc-where">' + esc(whereText(dr, dw)) + ', since ' + day(dw.since) + ' · ' + plural(dw.days, 'day', 'days') + (dw.late ? ' · late' : '') + '</div>' : '') +
+      (dr.status === 'To revise' && dr.note ? '<div class="cyp-note cyp-note--warn" id="dc-back" role="status"><b>Sent back by ' + esc(dr.decidedBy || 'the reviewer') + (dr.decidedAt ? ', ' + day(finToday(dr.decidedAt)) : '') + '</b><div>' + esc(dr.note) + '</div></div>' : '') +
       (dskip && dcan ? '<div class="cyp-note cyp-note--warn" id="dc-skip" role="status">Not reviewed yet: deciding now skips the review.</div>' : '') + '<table class="cyp-table" id="dc-kv"><tbody>' +
       kvRow('Department', esc(secName(dr.section)) + (finPart(dr.section) === 'C' ? ' · commercial' : '')) + kvRow('Asked by', esc(byOf(dr)) + ', ' + day(dr.created)) + kvRow('Needed on', day(dr.needed)) + kvRow('Pay by', payText(dr)) +
       (dr.rev1 ? kvRow('First review', esc(dr.rev1.by) + ', ' + day(dayOf(dr.rev1.at)) + (dr.rev1.just ? '. ' + esc(dr.rev1.just) : '') + (dr.rev1.note ? '. ' + esc(dr.rev1.note) : '')) : '') + (dcan ? '' : kvRow('Priority', esc(dr.prio || '–'))) + kvRow('Nature', natureOf(dr) + (dr.emergency ? '<div class="s m">Short notice: ' + esc(dr.reason) + (dr.why ? ', ' + esc(dr.why) : '') + '</div>' : '')) + (dr.revBy ? kvRow('Advice', dr.revRec === 'no' ? '<span class="cyp-text-danger b">Do not approve</span>' : 'Approve') : '') + (dr.revJust ? kvRow('Reviewer\'s note', esc(dr.revJust)) : '') + (dr.rvItems ? kvRow('Recommended items', dr.items.map(function (it, i) { return esc(it.what) + ' ' + kw(dr.rvItems[i].qty) + ' at ' + kw(dr.rvItems[i].price); }).join(' · ')) : '') +
@@ -2529,8 +2622,13 @@ function modal() {
   }
   if (x.type === 'budsec') {
     var bs = SEC[x.id], BB = budRows();
-    if (bs) h += '<h1>' + esc(bs.name) + '</h1><div class="s m">In Kwacha</div>' + '<div class="cyp-scroll"><table class="cyp-table cyp-table--dense fin-reqs" id="bud-lines">' + budHead('Budget line').replace('<th class="cyp-table__go" aria-label="Open"></th>', '') + '<tbody>' + bs.lines.map(function (l) { return '<tr><td>' + esc(l.id) + ' <span class="s">' + esc(l.name) + '</span></td>' + budCells(l.total, BB.L[l.id] || { paid: 0, com: 0, pend: 0 }) + '</tr>'; }).join('') + '</tbody><tfoot><tr><th scope="row">Total</th>' + budCells(bs.total, secSum(bs, BB)) + '</tr></tfoot></table></div>';
+    if (bs) h += '<h1>' + esc(bs.name) + '</h1><div class="s m">In Kwacha</div>' + '<div class="cyp-scroll"><table class="cyp-table cyp-table--dense fin-reqs" id="bud-lines">' + budHead('Budget line').replace('<th class="cyp-table__go"><span class="fin-sr">Open</span></th>', '') + '<tbody>' + bs.lines.map(function (l) { return '<tr><td>' + esc(l.id) + ' <span class="s">' + esc(l.name) + '</span></td>' + budCells(l.total, BB.L[l.id] || { paid: 0, com: 0, pend: 0 }) + '</tr>'; }).join('') + '</tbody><tfoot><tr><th scope="row">Total</th>' + budCells(bs.total, secSum(bs, BB)) + '</tr></tfoot></table></div>';
     h += close;
+  }
+  if (x.type === 'undo') {
+    var ur = finFind(V().requests, x.id); if (!ur) { S.ui.modal = null; return ''; }
+    h += '<h1>Undo the approval</h1><div class="b">' + esc(ur.what) + ' · ' + reqNo(ur) + '</div><div class="big num">' + money(ur.amount) + '</div>' + mField('Reason', 'md-note', 'note', 'text') + err +
+      '<div class="btns"><button type="button" class="cyp-btn cyp-btn--primary btn pri" id="md-undo" data-a="undoSave">Undo and tell ' + esc(ur.byName || 'who asked') + '</button>' + close + '</div>';
   }
   if (x.type === 'budextra') {
     var XR = extraRows(), xt = r2(XR.reduce(function (n, o) { return n + o.amount; }, 0));
@@ -2656,7 +2754,9 @@ function render() {
   else {
     var body = (SCREENS[S.ui.tab] || scrMore)();
     if (EXPORTS[S.ui.tab]) { var cut = body.lastIndexOf('</main>'); body = body.slice(0, cut) + '<button type="button" class="cyp-btn btn" data-a="exportPage">' + ic('down') + 'Export in Excel</button>' + body.slice(cut); }
-    if ((S.ui.hist || []).length && body.indexOf('data-a="back"') < 0 && body.indexOf('data-a="revClose"') < 0 && !/Back<\/button>/.test(body)) body = body.replace(/<main([^>]*)>/, function (m0) { return m0 + '<button type="button" class="cyp-btn btn fin-backtop" data-a="back">' + di('chevron-left') + 'Back</button>'; });
+    var inBar = !isWide() && tabsFor().some(function (t) { return t[0] === S.ui.tab; });
+    if (isWide()) body = body.replace(/<main([^>]*)>/, function (m0) { return m0 + histBar(); });
+    else if (!inBar && (S.ui.hist || []).length && body.indexOf('data-a="back"') < 0 && body.indexOf('data-a="revClose"') < 0 && !/Back<\/button>/.test(body)) body = body.replace(/<main([^>]*)>/, function (m0) { return m0 + '<button type="button" class="cyp-btn btn fin-backtop" data-a="back">' + di('chevron-left') + 'Back</button>'; });
     h = head() + body + nav() + modal();
   }
   if (S.ui.viewer) h += '<div class="viewer" role="dialog" aria-modal="true" aria-label="Photo"><div class="vbar"><button type="button" class="cyp-btn btn" data-a="viewZoom" data-id="-1"' + (S.ui.viewer.zoom <= 1 ? ' disabled' : '') + '>Smaller</button><button type="button" class="cyp-btn btn" data-a="viewZoom" data-id="1"' + (S.ui.viewer.zoom >= 5 ? ' disabled' : '') + '>Bigger</button><button type="button" class="cyp-btn btn" data-a="viewClose">Close</button></div><div class="vscroll"><img id="viewer-img" alt="Photo" src="' + S.ui.viewer.src + '" style="width:' + (S.ui.viewer.zoom * 100) + '%"></div></div>';
@@ -2669,6 +2769,8 @@ function render() {
   var mn = app.querySelector('main'); if (mn) { mn.classList.add('cyp-content'); if (app.querySelector('nav.cyp-tabbar')) mn.classList.add('cyp-has-tabbar'); if (S.ui.enter) mn.classList.add('cyp-enter'); if (isWide() && (S.ui.tab === 'all' || S.ui.tab === 'mine' || S.ui.tab === 'report' || ((S.ui.tab === 'decide' || S.ui.tab === 'fund' || S.ui.tab === 'month' || S.ui.tab === 'hist') && S.me && (S.me.role === 'director' || S.me.role === 'viewer')) || ((socRev() || (!!S.me && S.me.role === 'accountant' && finRevParts(S.me).length > 0 && reviewOn())) && ['rov', 'review', 'wkl', 'ret', 'month', 'hist'].indexOf(S.ui.tab) >= 0))) mn.classList.add('cyp-content--wide'); }
   S.ui.enter = false; S.ui.rise = false; countUp();
   Array.prototype.forEach.call(app.querySelectorAll('.cyp-card__band'), function (b) { b.parentNode.classList.add('cyp-card--band'); });
+  Array.prototype.forEach.call(app.querySelectorAll('tr[role="button"][tabindex]'), function (r) { if (!r.querySelector('a,button,input,select,textarea')) return; var g = r.querySelector('td.cyp-table__go') || Array.prototype.filter.call(r.cells, function (c) { return !c.querySelector('a,button,input,select,textarea'); })[0]; if (!g) return; r.removeAttribute('role'); r.removeAttribute('tabindex'); g.setAttribute('role', 'button'); g.tabIndex = 0; g.setAttribute('aria-label', 'Open'); g.dataset.a = r.dataset.a; g.dataset.id = r.dataset.id; });
+  Array.prototype.forEach.call(app.querySelectorAll('.cyp-scroll'), function (b) { if (b.scrollWidth > b.clientWidth + 1 && !b.querySelector('a,button,input,select,textarea,[tabindex]')) { b.tabIndex = 0; b.setAttribute('role', 'region'); var c = b.querySelector('caption'); b.setAttribute('aria-label', c ? c.textContent : 'Table'); } });
   if (keep) { var el = document.getElementById(keep.id); if (el) { try { el.focus(); if (keep.s != null && el.setSelectionRange && /text|password|search|tel|url/.test(el.type)) el.setSelectionRange(keep.s, keep.e); } catch (e) {} } }
   if (S.ui.keepScroll) { window.scrollTo(0, y); var s2 = app.querySelector('.cyp-sheet__body'); if (s2) s2.scrollTop = sy; } else window.scrollTo(0, 0);
   S.ui.keepScroll = true;
@@ -2702,7 +2804,8 @@ function sendDemoComments() {
     return false;
   }).catch(function () { S.comSending = false; return false; });
 }
-function go(tab, back) { if (!back && S.ui.tab && S.ui.tab !== tab) S.ui.hist = (S.ui.hist || []).concat([S.ui.tab]).slice(-20); S.ui.enter = true; S.thanks = ''; S.ui.viewer = null; S.ui.tab = tab; S.ui.err = ''; S.ui.msg = ''; S.ui.modal = null; S.ui.merr = ''; S.ui.keepScroll = false; render(); }
+function histBar() { var b = (S.ui.hist || []).length, f = (S.ui.fwd || []).length; return '<div class="fin-histbar"><button type="button" class="cyp-btn btn" id="hist-back" data-a="back"' + (b ? '' : ' disabled') + '>' + di('chevron-left') + 'Back</button><button type="button" class="cyp-btn btn" id="hist-fwd" data-a="forward"' + (f ? '' : ' disabled') + '>Forward' + di('chevron-right') + '</button></div>'; }
+function go(tab, back) { if (!back && S.ui.tab && S.ui.tab !== tab) { S.ui.hist = (S.ui.hist || []).concat([S.ui.tab]).slice(-20); S.ui.fwd = []; } if (S.ui.tab !== tab) S.ui.fold = {}; S.ui.enter = true; S.thanks = ''; S.ui.viewer = null; S.ui.tab = tab; S.ui.err = ''; S.ui.msg = ''; S.ui.modal = null; S.ui.merr = ''; S.ui.keepScroll = false; render(); }
 function meK() { var m = S.ui.m || {}, e = Number(m.eur), r = Number(m.rate); return m.eur !== '' && m.rate !== '' && e >= 0 && r > 0 ? money(Math.round(e * r * 100) / 100) : 'Write the euros and the rate.'; }
 function openModal(x, m) { S.ui.rise = true; S.ui.modal = x; S.ui.m = m || {}; S.ui.merr = ''; render(); }
 function refreshBoxes() {
@@ -3054,9 +3157,11 @@ function scrBudget() {
 }
 
 var H = {
-  back: function () { var hs = (S.ui.hist || []).slice(), t = hs.pop(); while (t && t === S.ui.tab) t = hs.pop(); S.ui.hist = hs; go(t || tabsFor()[0][0], true); },
+  back: function () { var hs = (S.ui.hist || []).slice(), t = hs.pop(), cur = S.ui.tab; while (t && t === S.ui.tab) t = hs.pop(); S.ui.hist = hs; t = t || tabsFor()[0][0]; if (t !== cur) S.ui.fwd = (S.ui.fwd || []).concat([cur]).slice(-20); go(t, true); },
+  forward: function () { var fs = (S.ui.fwd || []).slice(), t = fs.pop(); if (!t) return; S.ui.fwd = fs; if (S.ui.tab && S.ui.tab !== t) S.ui.hist = (S.ui.hist || []).concat([S.ui.tab]).slice(-20); go(t, true); },
   tab: function (el) { if (el.dataset.id === 'new' && S.ui.tab !== 'new') { S.ui.form = {}; } if (el.dataset.id === 'more' && S.ui.tab !== 'more') S.ui.from = S.ui.tab; go(el.dataset.id); },
-  noticeOk: function () { S.notices = []; S.thanks = ''; render(); },
+  foldOpen: function (el) { var k = el.dataset.id; S.ui.fold = S.ui.fold || {}; S.ui.fold[k] = !S.ui.fold[k]; render(); },
+  noticeOk: function () { S.notices = []; S.thanks = ''; S.thanksUndo = ''; render(); },
   pasteLink: function () {
     navigator.clipboard.readText().then(function (t) { S.ui.form.link = t; H.connect(); }, function () { S.ui.err = 'The phone did not let CYP FIN read the copied link. Paste it in the box.'; render(); });
   },
@@ -3387,7 +3492,12 @@ var H = {
   budSec: function (el) { openModal({ type: 'budsec', id: el.dataset.id }); },
   decideSave: function () { var x = S.ui.modal; if ((x.status === 'To revise' || x.status === 'Back' || x.status === 'Review') && !String(S.ui.m.note || '').trim()) { S.ui.merr = ERR.note; return render(); }
     if (x.status === 'Back') { var rb = act('req_review', { id: x.id, back: true, note: S.ui.m.note }); if (!rb.ok) { S.ui.merr = errText(rb.error); return render(); } S.ui.modal = null; S.ui.form = {}; S.ui.msg = 'Sent back.'; return render(); } var r = act('decide', { id: x.id, status: x.status, note: S.ui.m.note || '' }); if (!r.ok) { S.ui.merr = errText(r.error); } else S.ui.modal = null; render(); },
-  undo: function (el) { var r = act('decide', { id: el.dataset.id, status: 'Waiting', note: '' }); if (!r.ok) S.notices.push(errText(r.error)); render(); },
+  undo: function (el) { var ur = finFind(V().requests, el.dataset.id); if (ur && ur.status === 'Approved') return openModal({ type: 'undo', id: ur.id }); var r = act('decide', { id: el.dataset.id, status: 'Waiting', note: '' }); if (!r.ok) S.notices.push(errText(r.error)); render(); },
+  undoSave: function () { var x = S.ui.modal, n = String(S.ui.m.note || '').trim(), ur = finFind(V().requests, x.id); if (!n) { S.ui.merr = 'Write the reason.'; return render(); } var r = act('decide', { id: x.id, status: 'Waiting', note: n }); if (!r.ok) { S.ui.merr = errText(r.error); return render(); } S.ui.modal = null; S.thanks = 'Approval undone: ' + (ur ? reqNo(ur) : '') + '. ' + (ur ? ur.byName : 'Who asked') + ' sees the reason in CYP FIN.'; render(); },
+  undoneOk: function (el) { act('undone_seen', { id: el.dataset.id }); render(); },
+  quickOk: function (el) { var r = finFind(V().requests, el.dataset.id); if (!r) return; var a = recOf(r), res = act('decide', { id: r.id, status: 'Approved', note: '', amount: Math.abs(a - askedOf(r)) < 0.005 ? null : a }); if (!res.ok) S.notices.push(errText(res.error)); else { S.thanks = 'Approved: ' + reqNo(r) + ', ' + moneyR(a) + '.'; S.thanksUndo = r.id; } S.ui.keepScroll = true; render(); },
+  undoNow: function () { var id = S.thanksUndo, r = finFind(V().requests, id); S.thanksUndo = ''; if (!r || r.status !== 'Approved') { S.thanks = ''; return render(); } var res = act('decide', { id: id, status: 'Waiting', note: 'Approved by mistake, taken back at once', mistake: true }); S.thanks = res.ok ? 'Taken back: ' + reqNo(r) + ' is to decide again.' : ''; if (!res.ok) S.notices.push(errText(res.error)); S.ui.keepScroll = true; render(); },
+  quickNote: function (el) { openModal({ type: 'note', id: el.dataset.id, status: el.dataset.k }); },
   paid: function (el) { var r = act('pay', { id: el.dataset.id, amount: el.dataset.amt ? Number(el.dataset.amt) : null }); if (!r.ok) S.notices.push(errText(r.error)); S.ui.keepScroll = true; render(); },
   payPart: function (el) { var r = finFind(V().requests, el.dataset.id); if (!r) return; var np = nextPart(r), dn = dueBy(r, finAddDays(finWeekKey(today()), 6)); openModal({ type: 'paypart', id: r.id }, { amount: String(dn > 0 ? Math.min(dn, restOf(r)) : np ? np.amount : restOf(r)), close: false }); },
   payPartSave: function () {
