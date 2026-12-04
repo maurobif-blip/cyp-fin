@@ -254,7 +254,13 @@ var FIN_ANSWERED = [
   ['answered in beta 1.18', 'Stefano Maradini', 'we also have to see', '2026-12-04T00:00:00.000Z', '2026-12-08T00:00:00.000Z'],
   ['answered in beta 1.18', 'Stefano Maradini', 'if we undo an approved', '2026-12-04T00:00:00.000Z', '2026-12-08T00:00:00.000Z'],
   ['answered in beta 1.18', 'Stefano Maradini', 'Make it standardised', '2026-12-04T00:00:00.000Z', '2026-12-08T00:00:00.000Z'],
-  ['answered in beta 1.18', 'Chiwele', 'I don', '2026-12-04T05:00:00.000Z', '2026-12-04T08:00:00.000Z']
+  ['answered in beta 1.18', 'Chiwele', 'I don', '2026-12-04T05:00:00.000Z', '2026-12-04T08:00:00.000Z'],
+  ['answered in beta 1.19', 'Stefano Maradini', 'Put the buttons in a logical', '2026-12-04T11:00:00.000Z', '2026-12-04T12:00:00.000Z'],
+  ['answered in beta 1.19', 'Stefano Maradini', 'In fact put send back', '2026-12-04T11:00:00.000Z', '2026-12-04T12:00:00.000Z'],
+  ['answered in beta 1.19', 'Stefano Maradini', 'Adjust UI', '2026-12-04T11:00:00.000Z', '2026-12-04T12:00:00.000Z'],
+  ['answered in beta 1.19', 'Stefano Maradini', 'The visualisation of this page', '2026-12-04T11:00:00.000Z', '2026-12-04T12:00:00.000Z'],
+  ['answered in beta 1.19', 'Mauro', 'The hyperlink here goes back up', '2026-12-04T11:00:00.000Z', '2026-12-04T12:00:00.000Z'],
+  ['answered in beta 1.19', 'Mauro', 'Put the option to also install units', '2026-12-04T11:00:00.000Z', '2026-12-04T12:00:00.000Z']
 ];
 function finAnswer(db, nowIso) {
   var out = [], cs = db.comments || [], i, j;
