@@ -5,7 +5,7 @@
 /* the nature the reviewer gives a request: Normal is shown as Routine; Emergency added for Clement, 1/12 */
 var FIN_NATURES = ['Normal', 'Exceptional', 'Emergency'];
 var FIN_STATUSES = ['Review', 'Waiting', 'To revise', 'Approved', 'Next week', 'Not approved', 'Paid', 'Cancelled'];
-var FIN_ROLES = ['head', 'director', 'accountant', 'viewer'];
+var FIN_ROLES = ['head', 'director', 'accountant', 'viewer', 'vouchers'];
 var FIN_TZ_MINUTES = 120; /* Zambia, UTC+2 */
 /* departments that ask but are not a section of the budget. The part says who reviews: S social (the Administrator), C commercial */
 var FIN_DEPTS = [['TRA', 'Transport', 'S'], ['MEW', 'Mechanics workshop', 'S'], ['MNT', 'Maintenance', 'S'], ['HRS', 'Human Resources', 'S'], ['MCP', 'Mary Christine', 'S'], ['HFH', 'Holy Family', 'S'],
@@ -62,7 +62,7 @@ function finRoute(users, u, code) {
 function finOpenLines(items) { for (var i = 0; i < (items || []).length; i++) if (!items[i].line) return true; return false; }
 
 function finNewDb() {
-  return { v: 1, rev: 0, seq: 0, users: [], requests: [], deadlines: [], comments: [],
+  return { v: 1, rev: 0, seq: 0, users: [], requests: [], deadlines: [], comments: [], vouchers: [],
     settings: { rev: 0, noticeDays: 5, approvalDay: 1, dayV2: true, countFrom: '2026-12-01', weeks: {}, weeksExp: {}, weeksDate: {}, plan: {}, monthly: ['SCH', 'FAM'] }, opIds: [] };
 }
 
@@ -125,7 +125,9 @@ function finPublicUser(u) {
 }
 function finFind(list, id) { for (var i = 0; i < list.length; i++) if (list[i].id === id) return list[i]; return null; }
 function finHasSection(u, code) { return (u.sections || []).indexOf(code) >= 0; }
-function finSeesAll(u) { return u.role === 'director' || u.role === 'accountant' || u.role === 'viewer' || !!u.admin; }
+function finSeesAll(u) { return u.role === 'director' || u.role === 'accountant' || u.role === 'viewer' || u.role === 'vouchers' || !!u.admin; }
+/* who fills the payment vouchers (beta 1.20, Mauro 8/12: today Elisabeth): the person with that role, the Accountant, the administrator */
+function finVouch(u) { return u.role === 'vouchers' || u.role === 'accountant' || !!u.admin; }
 function finSeesRequest(u, r) { return finSeesAll(u) || finHasSection(u, r.section) || r.by === u.id || r.behalfId === u.id || finReviews(u, r.section); }
 /* steps whose detail is the reviewers' or the Director's note between them: who asked does not get it */
 var FIN_PRIVATE_STEPS = ['Reviewed', 'Reviewed by the education office', 'Taken back by the reviewer', 'Sent back to the reviewer', 'Review draft'];
@@ -649,6 +651,63 @@ function finApply(db, u, op, nowIso, store, info) {
     gl.forEach(function (x) { if (gn) x.grp = { id: gid, name: gn }; else delete x.grp; touched(x, gn ? 'Grouped as one need' : 'Taken out of the group', gn); });
     return { ok: true };
   }
+  /* the payment voucher of the dossier (beta 1.20): after the payment, several paid requests on one voucher, as on paper */
+  if (t === 'voucher_new') {
+    if (!finVouch(u)) return fail('role');
+    if (!db.vouchers) db.vouchers = [];
+    if (!d.id || finFind(db.vouchers, d.id)) return fail('id');
+    var vno = finText(d.no, 12), vl = d.lines || [], vlines = [], vtot = 0;
+    if (!vno) return fail('no');
+    for (var vi = 0; vi < db.vouchers.length; vi++) if (db.vouchers[vi].no === vno && !db.vouchers[vi].cancelled) return fail('again');
+    if (!vl.length || vl.length > 20) return fail('fields');
+    if (d.date && !finIsDate(d.date)) return fail('fields');
+    for (vi = 0; vi < vl.length; vi++) {
+      var vr = vl[vi] ? finFind(db.requests, vl[vi].id) : null;
+      if (!vr || vr.status !== 'Paid' || vr.voucher || vlines.some(function (x) { return x.id === vr.id; })) return fail('status');
+      var va = finPaid(vr); if (!(va > 0)) return fail('amount');
+      vlines.push({ id: vr.id, no: vr.no || '', acct: finText(vl[vi].acct, 24) || 'CYP', what: finText(vl[vi].what, 80) || finText(vr.what, 80), amount: va, receipt: !!vr.receipt || !!vl[vi].receipt });
+      vtot += va;
+    }
+    var kind = d.kind === 'assoc' || d.kind === 'cond' ? d.kind : '';
+    /* the actual total, written by hand when the cash is rounded (Mauro, 8/12): optional, next to the total of the lines */
+    var vact = d.actual === '' || d.actual == null ? null : Math.round(Number(d.actual) * 100) / 100;
+    if (vact !== null && !(vact > 0 && vact <= 100000000)) return fail('amount');
+    var vo = { id: String(d.id), no: vno, date: d.date || today, project: finText(d.project, 40), cheque: finText(d.cheque, 30), transfer: finText(d.transfer, 40), payee: finText(d.payee, 60), recBy: finText(d.recBy, 60), kind: kind,
+      lines: vlines, total: Math.round(vtot * 100) / 100, actual: vact, by: u.id, byName: u.name, at: nowIso, cancelled: null };
+    db.vouchers.push(vo); bump(vo);
+    vlines.forEach(function (x) { var q = finFind(db.requests, x.id); q.voucher = vno; q.voucherId = vo.id; if (x.receipt && !q.receipt) { q.receipt = true; q.receiptBy = u.name; q.receiptAt = nowIso; q.receiptTick = true; } touched(q, 'Payment voucher', 'nr ' + vno + (x.receipt ? ', receipt checked' : '')); });
+    audit('Payment voucher', 'nr ' + vno + ', K' + vo.total);
+    return { ok: true };
+  }
+  /* the two marks of the paper (Elisabeth, 8/12): the red R by a line, receipt checked; the red R on top, recorded in her Excel file */
+  if (t === 'voucher_tick') {
+    if (!finVouch(u)) return fail('role');
+    var tv = finFind(db.vouchers || [], d.id), on2 = !!d.on;
+    if (!tv || tv.cancelled) return fail('id');
+    if (d.what === 'actual') {
+      var na = d.value === '' || d.value == null ? null : Math.round(Number(d.value) * 100) / 100;
+      if (na !== null && !(na > 0 && na <= 100000000)) return fail('amount');
+      tv.actual = na; bump(tv); audit('Voucher actual total', 'nr ' + tv.no + ': ' + (na === null ? 'none' : 'K' + na)); return { ok: true };
+    }
+    if (d.what === 'recorded') { tv.recorded = on2; tv.recordedBy = on2 ? u.name : ''; tv.recordedAt = on2 ? nowIso : ''; bump(tv); audit(on2 ? 'Voucher recorded in the Excel file' : 'Voucher not recorded', 'nr ' + tv.no); return { ok: true }; }
+    if (d.what !== 'receipt') return fail('fields');
+    var tl = null; for (var ti = 0; ti < tv.lines.length; ti++) if (tv.lines[ti].id === d.req) tl = tv.lines[ti];
+    var tq = tl ? finFind(db.requests, tl.id) : null; if (!tl || !tq) return fail('id');
+    tl.receipt = on2; bump(tv);
+    tq.receipt = on2; tq.receiptBy = on2 ? u.name : ''; tq.receiptAt = on2 ? nowIso : ''; if (on2) tq.receiptTick = true; else delete tq.receiptTick;
+    touched(tq, on2 ? 'Receipt checked' : 'Receipt not checked', 'voucher nr ' + tv.no);
+    return { ok: true };
+  }
+  if (t === 'voucher_cancel') {
+    if (!finVouch(u)) return fail('role');
+    var cv = finFind(db.vouchers || [], d.id), cn = finText(d.note, 200);
+    if (!cv || cv.cancelled) return fail('id');
+    if (!cn) return fail('fields');
+    cv.cancelled = { by: u.name, at: nowIso, note: cn }; bump(cv);
+    db.requests.forEach(function (q) { if (q.voucherId === cv.id) { delete q.voucher; delete q.voucherId; touched(q, 'Payment voucher cancelled', 'nr ' + cv.no + ': ' + cn); } });
+    audit('Payment voucher cancelled', 'nr ' + cv.no + ': ' + cn);
+    return { ok: true };
+  }
   r = finFind(db.requests, d.id);
   if (!r) return fail('id');
   if (t === 'req_cancel') {
@@ -845,6 +904,7 @@ function finApply(db, u, op, nowIso, store, info) {
   /* takes back the last payment, or opens again a request that was closed */
   if (t === 'unpay') {
     if (u.role !== 'accountant') return fail('role');
+    if (r.voucher) return fail('voucher');
     var np = r.pays ? r.pays.length : 0;
     if (r.status !== 'Paid' && !(r.status === 'Approved' && np)) return fail('status');
     if (!r.pays) r.pays = []; else if (!r.closed && np) r.pays.pop();
@@ -875,6 +935,7 @@ function finApply(db, u, op, nowIso, store, info) {
     r[fk] = on; r[fk + 'By'] = on ? u.name : ''; r[fk + 'At'] = on ? nowIso : '';
     /* a receipt marked before beta 1.16 was the step of the head of the section; receiptTick tells the tick of the Accountant from it */
     if (fk === 'receipt') { if (on) r.receiptTick = true; else delete r.receiptTick; }
+    if (fk === 'receipt' && r.voucherId) { var fv = finFind(db.vouchers || [], r.voucherId); if (fv) { fv.lines.forEach(function (l) { if (l.id === r.id) l.receipt = on; }); bump(fv); } }
     touched(r, (fk === 'stmt' ? 'Bank statement' : 'Receipt') + (on ? ' available' : ' not available'), '');
     return { ok: true };
   }
@@ -905,6 +966,7 @@ function finHandle(req, store) {
   }
 
   if (!db.comments) db.comments = [];
+  if (!db.vouchers) db.vouchers = [];
   /* a comment from the demo: the link is enough, the person writes a name */
   if (a === 'comment') {
     var who = finText(req.name, 60);
@@ -983,10 +1045,11 @@ function finHandle(req, store) {
 
   var since = Number(req.since) || 0, full = since === 0 || (u.rev || 0) > since || (db.settings.wipeRev || 0) > since, out = { ok: true, results: results, rev: db.rev, full: full, now: now, me: finPublicUser(u) };
   if (full) since = 0;
-  out.users = []; out.requests = []; out.deadlines = []; out.comments = [];
+  out.users = []; out.requests = []; out.deadlines = []; out.comments = []; out.vouchers = [];
   for (i = 0; i < db.users.length; i++) if ((db.users[i].rev || 0) > since) out.users.push(finPublicUser(db.users[i]));
   for (i = 0; i < db.requests.length; i++) if (db.requests[i].rev > since && finSeesRequest(u, db.requests[i])) out.requests.push(finForUser(u, db.requests[i]));
   for (i = 0; i < db.deadlines.length; i++) if (db.deadlines[i].rev > since && (finSeesAll(u) || finHasSection(u, db.deadlines[i].section))) out.deadlines.push(db.deadlines[i]);
+  if (finSeesAll(u)) for (i = 0; i < db.vouchers.length; i++) if ((db.vouchers[i].rev || 0) > since) out.vouchers.push(db.vouchers[i]);
   /* the administrator reads all the comments; the others get back their own */
   for (i = 0; i < db.comments.length; i++) if (db.comments[i].rev > since && (u.admin || db.comments[i].by === u.id)) out.comments.push(db.comments[i]);
   if ((db.settings.rev || 0) > since || full) out.settings = finPubSettings(db.settings, finSeesAll(u) || finRevParts(u).indexOf('S') >= 0 || finRevParts(u).indexOf('E') >= 0);
