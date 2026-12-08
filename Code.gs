@@ -97,7 +97,7 @@ function finAddMonth(s) {
 
 /* ---- people ---- */
 /* the money of the project (funding, tranches, cash) goes only to who sees everything (24/11) */
-var FIN_MONEY_KEYS = ['weeks', 'weeksDate', 'weeksExp', 'monthExp', 'monthEur', 'monthLog', 'tranche', 'cash', 'bank'];
+var FIN_MONEY_KEYS = ['weeks', 'weeksDate', 'weeksExp', 'monthExp', 'monthEur', 'monthLog', 'tranche', 'cash', 'bank', 'monthSoc'];
 function finPubSettings(s, all) {
   if (all) return s;
   var o = {}; for (var k in s) if (s.hasOwnProperty(k)) o[k] = s[k];
@@ -262,7 +262,20 @@ var FIN_ANSWERED = [
   ['answered in beta 1.19', 'Stefano Maradini', 'Adjust UI', '2026-12-04T11:00:00.000Z', '2026-12-04T12:00:00.000Z'],
   ['answered in beta 1.19', 'Stefano Maradini', 'The visualisation of this page', '2026-12-04T11:00:00.000Z', '2026-12-04T12:00:00.000Z'],
   ['answered in beta 1.19', 'Mauro', 'The hyperlink here goes back up', '2026-12-04T11:00:00.000Z', '2026-12-04T12:00:00.000Z'],
-  ['answered in beta 1.19', 'Mauro', 'Put the option to also install units', '2026-12-04T11:00:00.000Z', '2026-12-04T12:00:00.000Z']
+  ['answered in beta 1.19', 'Mauro', 'Put the option to also install units', '2026-12-04T11:00:00.000Z', '2026-12-04T12:00:00.000Z'],
+  /* beta 1.21: the comments of 8/12 (Elisabeth, Mauro Bifulco); the names are left out, the words and the hours are enough */
+  ['answered in beta 1.21', '', 'I think it should be subsequent', '2026-12-08T08:00:00.000Z', '2026-12-08T11:30:00.000Z'],
+  ['answered in beta 1.21', '', 'Can this whole editing of the page', '2026-12-08T08:00:00.000Z', '2026-12-08T11:30:00.000Z'],
+  ['answered in beta 1.21', '', 'Any information here should be able to be revised', '2026-12-08T08:00:00.000Z', '2026-12-08T11:30:00.000Z'],
+  ['answered in beta 1.21', '', 'Should be able to save the draft', '2026-12-08T08:00:00.000Z', '2026-12-08T11:30:00.000Z'],
+  ['answered in beta 1.21', '', 'here its should be two seperate parts', '2026-12-08T08:00:00.000Z', '2026-12-08T11:30:00.000Z'],
+  ['answered in beta 1.21', '', 'Here the paid requisitions should be a list', '2026-12-08T08:00:00.000Z', '2026-12-08T11:30:00.000Z'],
+  ['answered in beta 1.21', '', 'even if a requisistions is outside a budget line', '2026-12-08T08:00:00.000Z', '2026-12-08T11:30:00.000Z'],
+  ['answered in beta 1.21', '', "'funding and cash' is a duplication", '2026-12-08T08:00:00.000Z', '2026-12-08T11:30:00.000Z'],
+  ['answered in beta 1.21', '', '‘funding and cash’ is a duplication', '2026-12-08T08:00:00.000Z', '2026-12-08T11:30:00.000Z'],
+  ['answered in beta 1.21', '', 'there are three tranches', '2026-12-08T08:00:00.000Z', '2026-12-08T11:30:00.000Z'],
+  ['answered in beta 1.21', '', 'I think the decisions approved and pay', '2026-12-08T08:00:00.000Z', '2026-12-08T11:30:00.000Z'],
+  ['answered in beta 1.21', '', 'I don', '2026-12-08T08:00:00.000Z', '2026-12-08T11:30:00.000Z']
 ];
 function finAnswer(db, nowIso) {
   var out = [], cs = db.comments || [], i, j;
@@ -518,6 +531,20 @@ function finApply(db, u, op, nowIso, store, info) {
       bump(s); audit('Indicative money', d.slot + ' ' + (s.tranche[d.slot] != null ? 'K' + s.tranche[d.slot] : 'removed'));
       return { ok: true };
     }
+    /* the social budget of the month, made every month by the office (Mauro, 8/12): one figure, with who wrote it and its revisions */
+    if (d.kind === 'socbud') {
+      if (!/^\d{4}-(0[1-9]|1[0-2])$/.test(String(d.month))) return fail('fields');
+      if (!s.monthSoc) s.monthSoc = {};
+      if (d.amount === null || d.amount === '') delete s.monthSoc[d.month];
+      else {
+        var sa = Math.round(Number(d.amount) * 100) / 100; if (!(sa >= 0) || sa > 1000000000) return fail('fields');
+        var prev = s.monthSoc[d.month], lg = prev && prev.log ? prev.log.slice(-29) : [];
+        lg.push({ amount: sa, at: nowIso, by: u.name });
+        s.monthSoc[d.month] = { amount: sa, by: u.name, at: nowIso, log: lg };
+      }
+      bump(s); audit('Social budget of the month', d.month + ' ' + (s.monthSoc[d.month] ? 'K' + s.monthSoc[d.month].amount : 'removed'));
+      return { ok: true };
+    }
     /* one number for each month: the money expected in the month */
     if (d.kind === 'month') {
       if (!/^\d{4}-(0[1-9]|1[0-2])$/.test(String(d.month))) return fail('fields');
@@ -698,13 +725,54 @@ function finApply(db, u, op, nowIso, store, info) {
     touched(tq, on2 ? 'Receipt checked' : 'Receipt not checked', 'voucher nr ' + tv.no);
     return { ok: true };
   }
+  if (t === 'voucher_save') {
+    if (!finVouch(u)) return fail('role');
+    if (!db.vouchers) db.vouchers = [];
+    if (!d.id) return fail('id');
+    var sv = finFind(db.vouchers, d.id), sno = finText(d.no, 12), sl = d.lines || [], slines = [], stot = 0;
+    if (sv && sv.cancelled) return fail('status');
+    /* the same name for every voucher: the number alone, digits (Elisabeth, 8/12) */
+    if (!/^\d{1,8}$/.test(sno)) return fail('no');
+    sno = String(Number(sno));
+    for (var si = 0; si < db.vouchers.length; si++) { var ov = db.vouchers[si]; if (ov.id !== d.id && !ov.cancelled && String(Number(ov.no)) === sno) return fail('again'); }
+    var fin = !!d.final || !!(sv && sv.status !== 'draft');
+    if (sl.length > 30 || (fin && !sl.length)) return fail('fields');
+    if (d.date && !finIsDate(d.date)) return fail('fields');
+    var sact = d.actual === '' || d.actual == null ? null : Math.round(Number(d.actual) * 100) / 100;
+    if (sact !== null && !(sact > 0 && sact <= 100000000)) return fail('amount');
+    for (si = 0; si < sl.length; si++) {
+      var sr = sl[si] ? finFind(db.requests, sl[si].id) : null;
+      if (!sr || sr.status !== 'Paid' || (sr.voucherId && sr.voucherId !== d.id) || slines.some(function (x) { return x.id === sr.id; })) return fail('status');
+      var sa2 = finPaid(sr); if (!(sa2 > 0)) return fail('amount');
+      slines.push({ id: sr.id, no: sr.no || '', acct: finText(sl[si].acct, 24) || 'CYP', what: finText(sl[si].what, 80) || finText(sr.what, 80), amount: sa2, receipt: !!sl[si].receipt });
+      stot += sa2;
+    }
+    var before = sv ? sv.lines.map(function (x) { return x.id; }) : [];
+    if (!sv) { sv = { id: String(d.id), by: u.id, byName: u.name, at: nowIso, cancelled: null, lines: [] }; db.vouchers.push(sv); }
+    var wasFinal = sv.status !== 'draft' && before.length > 0 && !!sv.no;
+    sv.no = sno; sv.date = d.date || sv.date || today; sv.project = finText(d.project, 40); sv.cheque = finText(d.cheque, 30); sv.transfer = finText(d.transfer, 40); sv.payee = finText(d.payee, 60); sv.recBy = finText(d.recBy, 60);
+    sv.kind = d.kind === 'assoc' || d.kind === 'cond' ? d.kind : ''; sv.actual = sact; sv.recorded = !!d.recorded; sv.lines = slines; sv.total = Math.round(stot * 100) / 100;
+    sv.status = fin ? 'final' : 'draft'; sv.editBy = u.name; sv.editAt = nowIso; bump(sv);
+    /* the requests: the ones taken off are free again; the ones on it carry its number and, with R, their receipt */
+    db.requests.forEach(function (q) {
+      var on = slines.filter(function (x) { return x.id === q.id; })[0];
+      if (q.voucherId === sv.id && !on) { delete q.voucher; delete q.voucherId; delete q.voucherDraft; touched(q, 'Taken off a payment voucher', 'nr ' + sno); return; }
+      if (!on) return;
+      var isNew = q.voucherId !== sv.id, ch = q.voucher !== sno || !!q.voucherDraft !== !fin;
+      q.voucher = sno; q.voucherId = sv.id; if (fin) delete q.voucherDraft; else q.voucherDraft = true;
+      if (!!q.receipt !== on.receipt) { q.receipt = on.receipt; q.receiptBy = on.receipt ? u.name : ''; q.receiptAt = on.receipt ? nowIso : ''; if (on.receipt) q.receiptTick = true; else delete q.receiptTick; touched(q, on.receipt ? 'Receipt checked' : 'Receipt not checked', 'voucher nr ' + sno); }
+      if (isNew || ch) touched(q, fin ? 'Payment voucher' : 'Payment voucher, draft', 'nr ' + sno);
+    });
+    audit(fin ? (wasFinal ? 'Payment voucher changed' : 'Payment voucher') : 'Payment voucher, draft', 'nr ' + sno + ', K' + sv.total);
+    return { ok: true };
+  }
   if (t === 'voucher_cancel') {
     if (!finVouch(u)) return fail('role');
     var cv = finFind(db.vouchers || [], d.id), cn = finText(d.note, 200);
     if (!cv || cv.cancelled) return fail('id');
     if (!cn) return fail('fields');
     cv.cancelled = { by: u.name, at: nowIso, note: cn }; bump(cv);
-    db.requests.forEach(function (q) { if (q.voucherId === cv.id) { delete q.voucher; delete q.voucherId; touched(q, 'Payment voucher cancelled', 'nr ' + cv.no + ': ' + cn); } });
+    db.requests.forEach(function (q) { if (q.voucherId === cv.id) { delete q.voucher; delete q.voucherId; delete q.voucherDraft; touched(q, 'Payment voucher cancelled', 'nr ' + cv.no + ': ' + cn); } });
     audit('Payment voucher cancelled', 'nr ' + cv.no + ': ' + cn);
     return { ok: true };
   }
@@ -787,7 +855,8 @@ function finApply(db, u, op, nowIso, store, info) {
   /* an expense outside the budget stays outside, but it is linked to the activity of the budget it serves (Stefano, 2/12) */
   if (t === 'extra_act') {
     if (u.role !== 'director' && !u.admin && !finReviews(u, r.section)) return fail('role');
-    var xi = r.items && r.items[Number(d.idx)];
+    /* a request with no expenses listed and its one line outside the budget: the activity goes on the request (beta 1.21) */
+    var xi = Number(d.idx) === -1 && !r.items && r.line === 'none' ? r : r.items && r.items[Number(d.idx)];
     if (!xi || xi.line !== 'none') return fail('line');
     var xa = finText(d.act, 40);
     if (xa) { xi.act = xa; xi.actName = finText(d.actName, 120); } else { delete xi.act; delete xi.actName; }
@@ -823,6 +892,8 @@ function finApply(db, u, op, nowIso, store, info) {
     if ((d.status === 'To revise' || d.status === 'Review') && !finText(d.note)) return fail('note');
     /* back to the reviewer: only a request that a reviewer saw, still to decide */
     if (d.status === 'Review' && (!r.items || !r.revAt || (r.status !== 'Waiting' && r.status !== 'Next week'))) return fail('status');
+    /* beta 1.21 (Mauro, 8/12): an expense outside the budget lines is linked to an activity before the approval */
+    if (d.status === 'Approved' && finPart(r.section) === 'S' && (r.items || [r]).some(function (it) { return it.line === 'none' && !it.act; })) return fail('act');
     var orig = r.asked != null ? r.asked : r.amount, appr = null;
     if (d.status === 'Approved' && d.amount != null && d.amount !== '') {
       appr = Math.round(Number(d.amount) * 100) / 100;
@@ -1091,7 +1162,7 @@ function mirror_(list) {
     var r = list[i], row = 0, last = sh.getLastRow();
     if (last > 1) { var hit = sh.getRange(2, idCol, last - 1, 1).createTextFinder(r.id).matchEntireCell(true).findNext(); if (hit) row = hit.getRow(); }
     if (!row) row = last + 1;
-    sh.getRange(row, 1, 1, REQ_HEAD.length).setValues([[r.no, r.created, r.section, r.what, r.amount, r.line, r.lineName, r.prio, r.needed, r.notice, r.emergency ? 'EMERGENCY' : '', r.emergency ? r.reason + ': ' + r.why : '', r.pay === 'cash' ? 'Cash' : 'Bank or mobile money', r.status, r.byName, r.decidedBy, when_(r.decidedAt), r.note, r.paidBy, when_(r.paidAt), r.receipt ? 'Yes' : (r.status === 'Paid' ? 'MISSING' : ''), fileLink_(r.quoteFile), fileLink_(r.receiptFile), r.id, r.payOn || '', r.revised ? r.revised + (r.revised === 1 ? ' time' : ' times') : '', r.food ? r.food.people : '', r.food ? r.food.qty + ' ' + r.food.unit : '', r.food ? r.food.price : '', r.food ? r.food.stock + ' ' + r.food.unit : '', r.spent != null ? r.spent : '', finPaid(r), r.purpose || '', r.planned === 'yes' ? 'Yes' : r.planned === 'no' ? 'No' : r.planned === 'unsure' ? 'Unsure' : '', r.asked != null ? r.asked : r.amount, r.rec != null ? r.rec : '', r.stmt ? 'Yes' : (r.status === 'Paid' ? 'MISSING' : ''), fileLink_(r.docFile), r.voucher || '']]);
+    sh.getRange(row, 1, 1, REQ_HEAD.length).setValues([[r.no, r.created, r.section, r.what, r.amount, r.line, r.lineName, r.prio, r.needed, r.notice, r.emergency ? 'EMERGENCY' : '', r.emergency ? r.reason + ': ' + r.why : '', r.pay === 'cash' ? 'Cash' : 'Bank or mobile money', r.status, r.byName, r.decidedBy, when_(r.decidedAt), r.note, r.paidBy, when_(r.paidAt), r.receipt ? 'Yes' : (r.status === 'Paid' ? 'MISSING' : ''), fileLink_(r.quoteFile), fileLink_(r.receiptFile), r.id, r.payOn || '', r.revised ? r.revised + (r.revised === 1 ? ' time' : ' times') : '', r.food ? r.food.people : '', r.food ? r.food.qty + ' ' + r.food.unit : '', r.food ? r.food.price : '', r.food ? r.food.stock + ' ' + r.food.unit : '', r.spent != null ? r.spent : '', finPaid(r), r.purpose || '', r.planned === 'yes' ? 'Yes' : r.planned === 'no' ? 'No' : r.planned === 'unsure' ? 'Unsure' : '', r.asked != null ? r.asked : r.amount, r.rec != null ? r.rec : '', r.stmt ? 'Yes' : (r.status === 'Paid' ? 'MISSING' : ''), fileLink_(r.docFile), r.voucher ? r.voucher + (r.voucherDraft ? ' (draft)' : '') : '']]);
   }
 }
 function comments_(list) {
