@@ -97,11 +97,15 @@ function finAddMonth(s) {
 
 /* ---- people ---- */
 /* the money of the project (funding, tranches, cash) goes only to who sees everything (24/11) */
-var FIN_MONEY_KEYS = ['weeks', 'weeksDate', 'weeksExp', 'monthExp', 'monthEur', 'monthLog', 'tranche', 'cash', 'bank', 'monthSoc', 'deposits'];
+var FIN_FIXED = [['salaries', 'Salaries'], ['statutory', 'NAPSA, PAYE, NHIMA'], ['vat', 'VAT'], ['profit', 'Tax on profit']];
+/* beta 1.28 (Mauro, 14/12): the day of the month each fixed payment has to be paid by; Chiwele can change it */
+var FIN_FIX_DAY = { salaries: 27, statutory: 10, vat: 15, profit: 15 };
+function finFixDay(f) { var d = Number(f && f.day); return d >= 1 && d <= 31 ? d : FIN_FIX_DAY[f && f.kind] || 28; }
+var FIN_MONEY_KEYS = ['weeks', 'weeksDate', 'weeksExp', 'monthExp', 'monthEur', 'monthLog', 'tranche', 'cash', 'bank', 'monthSoc', 'deposits', 'fixed', 'fixedPaid'];
 function finPubSettings(s, all) {
   if (all) return s;
   var o = {}; for (var k in s) if (s.hasOwnProperty(k)) o[k] = s[k];
-  for (var i = 0; i < FIN_MONEY_KEYS.length; i++) o[FIN_MONEY_KEYS[i]] = FIN_MONEY_KEYS[i] === 'cash' || FIN_MONEY_KEYS[i] === 'deposits' ? [] : {};
+  for (var i = 0; i < FIN_MONEY_KEYS.length; i++) o[FIN_MONEY_KEYS[i]] = FIN_MONEY_KEYS[i] === 'cash' || FIN_MONEY_KEYS[i] === 'deposits' || FIN_MONEY_KEYS[i] === 'fixed' || FIN_MONEY_KEYS[i] === 'fixedPaid' ? [] : {};
   o.accts = true;
   return o;
 }
@@ -157,7 +161,22 @@ function finVSet(db, q) {
 function finVouch(u) { return u.role === 'vouchers' || !!u.admin || (u.role === 'accountant' && finPays(u)); }
 /* beta 1.25 (Gloria and Stefano, 11/12): nothing is approved without the money. The money of the account of a request: the last balance
    read on its statement (for the social part also the money received after it), less what was paid after it and what is approved and not paid */
-function finAvail(db, code) {
+/* beta 1.27 (Mauro, 14/12): the payments of every month that do not come from a requisition. Chiwele writes an estimate for each account,
+   then the real amount when it is paid: until then the estimate is set aside from the money free for approvals.
+   Salaries are a request of Elena or Mulenga each month: their estimate is set aside until that request is approved */
+function finArr(x) { return Array.isArray(x) ? x : []; }
+function finFixDue(kind, ym) { return kind !== 'profit' || ['04', '08', '12'].indexOf(String(ym).slice(5, 7)) >= 0; }
+function finFixPaid(s, id, ym) { return finArr(s.fixedPaid).filter(function (x) { return x.item === id && x.month === ym; })[0] || null; }
+function finSalReqs(db, acct, ym) { return (db.requests || []).filter(function (q) { return q.salary === ym && finAcct(q.section) === acct && (q.status === 'Approved' || q.status === 'Paid'); }); }
+function finFixLeft(db, f, ym) {
+  var s = db.settings || {};
+  if (!finFixDue(f.kind, ym) || finFixPaid(s, f.id, ym)) return 0;
+  if (f.kind !== 'salaries') return f.est || 0;
+  var q = finSalReqs(db, f.acct, ym); if (q.some(function (x) { return x.status === 'Paid'; })) return 0;
+  return Math.max(0, Math.round(((f.est || 0) - q.reduce(function (n, x) { return n + x.amount; }, 0)) * 100) / 100);
+}
+function finAside(db, acct, ym) { return Math.round(finArr((db.settings || {}).fixed).filter(function (f) { return f.acct === acct; }).reduce(function (n, f) { return n + finFixLeft(db, f, ym); }, 0) * 100) / 100; }
+function finAvail(db, code, ym) {
   var acct = finAcct(code), s = db.settings || {}, list = acct === 'SOC' ? (s.cash || []) : ((s.bank || {})[acct] || []), last = list.length ? list[list.length - 1] : null;
   var keys = acct === 'SOC' ? Object.keys(s.weeks || {}).sort() : [];
   if (!last && !keys.length) return null;
@@ -171,6 +190,9 @@ function finAvail(db, code) {
     ps.forEach(function (p) { if (last) { if (p.at ? p.at > last.at : p.date > last.day) sum -= p.amount; } else if (finWeekKey(p.date) >= keys[0]) sum -= p.amount; });
     if (q.status === 'Approved' && !q.closed) sum -= Math.max(0, q.amount - finPaid(q));
   });
+  /* beta 1.27: the fixed payments paid after the balance, and those still to pay this month */
+  finArr(s.fixedPaid).forEach(function (x) { if (x.acct === acct && x.amount > 0 && (last ? (x.at && last.at ? x.at >= last.at : x.date >= last.day) : finWeekKey(x.date) >= keys[0])) sum -= x.amount; });
+  if (ym) sum -= finAside(db, acct, ym);
   return Math.round(sum * 100) / 100;
 }
 /* the paid requests of a section whose receipt is not in yet, paid before the month of today (Gloria, 9/12) */
@@ -478,11 +500,11 @@ function finApply(db, u, op, nowIso, store, info) {
     if (emergency && (!finText(d.reason) || !finText(d.why))) return fail('reason');
     /* no new request while receipts of earlier months are missing (Gloria, 9/12); the Director's emergency goes through */
     if (!now && !planKey && finMissing(db.requests, String(d.section), today).length) return fail('receipts');
-    if (now) { var av0 = finAvail(db, String(d.section)); if (av0 !== null && Math.round(amount * 100) / 100 > av0 + 0.005) return fail('money'); }
+    if (now) { var av0 = finAvail(db, String(d.section), today.slice(0, 7)); if (av0 !== null && Math.round(amount * 100) / 100 > av0 + 0.005) return fail('money'); }
     db.seq++;
     r = { id: String(d.id), no: 'R' + ('000' + db.seq).slice(-4), section: String(d.section), what: what, amount: Math.round(amount * 100) / 100,
       line: String(d.line || ''), lineName: finText(d.lineName, 120), prio: d.prio || '', needed: d.needed, pay: d.pay === 'cash' ? 'cash' : 'bank',
-      created: created, received: nowIso, notice: notice, emergency: emergency, reason: emergency ? finText(d.reason, 60) : '', why: emergency ? finText(d.why, 200) : '', purpose: finText(d.purpose, 300), planned: finPlanned(d.planned), ends: finIsDate(d.ends) ? d.ends : '', banana: '',
+      salary: d.salary ? today.slice(0, 7) : '', created: created, received: nowIso, notice: notice, emergency: emergency, reason: emergency ? finText(d.reason, 60) : '', why: emergency ? finText(d.why, 200) : '', purpose: finText(d.purpose, 300), planned: finPlanned(d.planned), ends: finIsDate(d.ends) ? d.ends : '', banana: '',
       by: u.id, byName: u.name, byRole: u.role, status: toRev ? 'Review' : 'Waiting', selfRev: !toRev && finReviewOn(s) && finFinal(u, d.section) && !planKey, decidedBy: '', decidedAt: '', note: '', week: '', paidBy: '', paidAt: '',
       receipt: false, receiptBy: '', receiptAt: '', stmt: false, stmtBy: '', stmtAt: '', quoteFile: saveFile(d.photo, 'quotation-' + d.id), receiptFile: '', deadline: d.deadline ? String(d.deadline) : '', plan: planKey, month: month, people: ppl, items: bundle ? bundle.items : null, food: food || null, parts: bundle ? null : finParts(d.parts, Math.round(amount * 100) / 100) };
     if (toRev) { var st0 = finRoute(db.users, u, r.section); if (st0) r.stage = st0; }
@@ -739,6 +761,34 @@ function finApply(db, u, op, nowIso, store, info) {
     return { ok: true };
   }
   /* the payment voucher of the dossier (beta 1.20): after the payment, several paid requests on one voucher, as on paper */
+  /* beta 1.27: the fixed payments of each account (Chiwele): an estimate, then the real amount when paid */
+  if (t === 'fixed_save' || t === 'fixed_paid') {
+    if (!finPays(u) && u.role !== 'director' && !u.admin) return fail('role');
+    if (!db.settings) db.settings = {};
+    var fs = db.settings, fl = fs.fixed || (fs.fixed = []), fp = fs.fixedPaid || (fs.fixedPaid = []);
+    if (t === 'fixed_save') {
+      var fx = finFind(fl, d.id);
+      if (d.clear) { if (!fx) return fail('id'); fl.splice(fl.indexOf(fx), 1); bump(fs); audit('Fixed payment taken off', fx.acct + ' ' + fx.kind); return { ok: true }; }
+      if (!d.id || !finIsAcct(String(d.acct || '')) || !FIN_FIXED.some(function (k) { return k[0] === d.kind; })) return fail('fields');
+      if ((d.kind === 'vat' || d.kind === 'profit') && String(d.acct) === 'SOC') return fail('fields');
+      var fe = Math.round(Number(d.est) * 100) / 100; if (!(fe >= 0 && fe <= 1000000000)) return fail('amount');
+      if (!fx && fl.some(function (f) { return f.acct === String(d.acct) && f.kind === d.kind; })) return fail('id');
+      if (!fx) { fx = { id: String(d.id), acct: String(d.acct), kind: d.kind }; fl.push(fx); }
+      if (d.day != null && d.day !== '') { var fdy = Number(d.day); if (!(fdy >= 1 && fdy <= 31 && fdy === Math.floor(fdy))) return fail('fields'); fx.day = fdy; }
+      fx.est = fe; fx.by = u.name; fx.at = nowIso; bump(fs); audit('Fixed payment estimate', fx.acct + ' ' + fx.kind + ' K' + fe);
+      return { ok: true };
+    }
+    var fi = finFind(fl, d.item); if (!fi) return fail('id');
+    var fm = /^\d{4}-\d{2}$/.test(String(d.month || '')) ? String(d.month) : today.slice(0, 7), fo = finFixPaid(fs, fi.id, fm);
+    if (d.clear) { if (!fo) return fail('id'); fp.splice(fp.indexOf(fo), 1); bump(fs); audit('Fixed payment not paid', fi.acct + ' ' + fi.kind + ' ' + fm); return { ok: true }; }
+    if (fo) return fail('id');
+    var fa = Math.round(Number(d.amount) * 100) / 100; if (!(fa >= 0 && fa <= 1000000000)) return fail('amount');
+    if (d.date && (!finIsDate(d.date) || d.date > today)) return fail('date');
+    fp.push({ item: fi.id, acct: fi.acct, kind: fi.kind, month: fm, amount: fa, date: d.date || today, by: u.name, at: nowIso });
+    if (fp.length > 600) fp.splice(0, fp.length - 600);
+    bump(fs); audit('Fixed payment paid', fi.acct + ' ' + fi.kind + ' ' + fm + ' K' + fa);
+    return { ok: true };
+  }
   /* beta 1.26 (Elisabeth, 14/12): who goes to the bank also puts money in; it adds to the balance of the account */
   if (t === 'deposit') {
     if (!finBankGo(db, u)) return fail('role');
@@ -1041,7 +1091,12 @@ function finApply(db, u, op, nowIso, store, info) {
       appr = Math.round(Number(d.amount) * 100) / 100;
       if (!(appr > 0 && appr <= orig)) return fail('amount');
     }
-    if (d.status === 'Approved' && r.status !== 'Approved') { var av1 = finAvail(db, r.section); if (av1 !== null && (appr !== null ? appr : r.amount) > av1 + 0.005) return fail('money'); }
+    if (d.status === 'Approved' && r.status !== 'Approved') {
+      var av1 = finAvail(db, r.section, today.slice(0, 7));
+      /* the salaries of the month use the money set aside for them */
+      if (av1 !== null && r.salary) { var sf = finArr((db.settings || {}).fixed).filter(function (f) { return f.kind === 'salaries' && f.acct === finAcct(r.section); }); av1 += sf.reduce(function (n, f) { return n + Math.min(finFixLeft(db, f, r.salary), appr !== null ? appr : r.amount); }, 0); }
+      if (av1 !== null && (appr !== null ? appr : r.amount) > av1 + 0.005) return fail('money');
+    }
     /* an approval taken back is told to who asked, with the reason, until he has seen it (Stefano, 4/12) */
     /* a tap by mistake, taken back within 15 minutes from the banner, is not told to who asked */
     var oops = !!d.mistake && r.decidedAt && (new Date(nowIso) - new Date(r.decidedAt)) <= 15 * 60000;
@@ -1283,4 +1338,4 @@ function finHandle(req, store) {
   return out;
 }
 
-if (typeof module !== 'undefined') module.exports = { finAnyTick: finAnyTick, finBankGo: finBankGo, finTransfers: finTransfers, finByTransfer: finByTransfer, finVParts: finVParts, finFull: finFull, finVRest: finVRest, finVLast: finVLast, finGivenOn: finGivenOn, finPays: finPays, finAvail: finAvail, finMissing: finMissing, finRcpt: finRcpt, FIN_ACCTS: FIN_ACCTS, finAcct: finAcct, finIsAcct: finIsAcct, finOldDept: finOldDept, finAssigned: finAssigned, FIN_NATURES: FIN_NATURES, finWhere: finWhere, finForUser: finForUser, finPrivate: finPrivate, FIN_PRIVATE_STEPS: FIN_PRIVATE_STEPS, FIN_LATE_DAYS: FIN_LATE_DAYS, finRoute: finRoute, FIN_EDU: FIN_EDU, finEdu: finEdu, finFinal: finFinal, finCanRev: finCanRev, finRecItems: finRecItems, finPubSettings: finPubSettings, finPlanned: finPlanned, finPart: finPart, finRevParts: finRevParts, finReviews: finReviews, finPaid: finPaid, finHandle: finHandle, finApply: finApply, finNewDb: finNewDb, finWorkDays: finWorkDays, finAskBy: finAskBy, finWeekKey: finWeekKey, finToday: finToday, finAddDays: finAddDays, finAddMonth: finAddMonth };
+if (typeof module !== 'undefined') module.exports = { FIN_FIX_DAY: FIN_FIX_DAY, finFixDay: finFixDay, FIN_FIXED: FIN_FIXED, finFixDue: finFixDue, finFixPaid: finFixPaid, finFixLeft: finFixLeft, finAside: finAside, finSalReqs: finSalReqs, finAnyTick: finAnyTick, finBankGo: finBankGo, finTransfers: finTransfers, finByTransfer: finByTransfer, finVParts: finVParts, finFull: finFull, finVRest: finVRest, finVLast: finVLast, finGivenOn: finGivenOn, finPays: finPays, finAvail: finAvail, finMissing: finMissing, finRcpt: finRcpt, FIN_ACCTS: FIN_ACCTS, finAcct: finAcct, finIsAcct: finIsAcct, finOldDept: finOldDept, finAssigned: finAssigned, FIN_NATURES: FIN_NATURES, finWhere: finWhere, finForUser: finForUser, finPrivate: finPrivate, FIN_PRIVATE_STEPS: FIN_PRIVATE_STEPS, FIN_LATE_DAYS: FIN_LATE_DAYS, finRoute: finRoute, FIN_EDU: FIN_EDU, finEdu: finEdu, finFinal: finFinal, finCanRev: finCanRev, finRecItems: finRecItems, finPubSettings: finPubSettings, finPlanned: finPlanned, finPart: finPart, finRevParts: finRevParts, finReviews: finReviews, finPaid: finPaid, finHandle: finHandle, finApply: finApply, finNewDb: finNewDb, finWorkDays: finWorkDays, finAskBy: finAskBy, finWeekKey: finWeekKey, finToday: finToday, finAddDays: finAddDays, finAddMonth: finAddMonth };
