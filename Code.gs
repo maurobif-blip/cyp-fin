@@ -148,7 +148,7 @@ function finLower(r, a) {
   r.amount = a;
 }
 function finPublicUser(u) {
-  return { id: u.id, name: u.name, title: u.title || '', role: u.role, sections: u.sections || [], reviews: u.reviews || [], revBy: u.revBy || '', revDepts: u.revDepts || [], deleted: !!u.deleted, admin: !!u.admin, bankGo: !!u.bankGo, transfers: !!u.transfers, active: u.active !== false, salt: u.salt, rev: u.rev || 0 };
+  return { id: u.id, name: u.name, title: u.title || '', role: u.role, sections: u.sections || [], reviews: u.reviews || [], revBy: u.revBy || '', revDepts: u.revDepts || [], deleted: !!u.deleted, admin: !!u.admin, bankGo: !!u.bankGo, transfers: !!u.transfers, stmt: !!u.stmt, active: u.active !== false, salt: u.salt, rev: u.rev || 0 };
 }
 function finFind(list, id) { for (var i = 0; i < list.length; i++) if (list[i].id === id) return list[i]; return null; }
 function finHasSection(u, code) { return (u.sections || []).indexOf(code) >= 0; }
@@ -160,7 +160,10 @@ function finPays(u) { return !!u.admin || (u.role === 'accountant' && finRevPart
 /* beta 1.26 (Elisabeth, 14/12): who goes to the bank (takes money out, puts money in) and who makes the bank transfers (only Gloria)
    is a tick on the person. Until someone has the tick, the rule of before holds: the Director goes to the bank, the reviewers pay */
 function finAnyTick(db, k) { return (db.users || []).some(function (x) { return !!x[k] && x.active !== false && !x.deleted; }); }
-function finBankGo(db, u) { return !!u.admin || !!u.bankGo || (!finAnyTick(db, 'bankGo') && u.role === 'director'); }
+/* beta 1.32 (Mauro, 16/12): the bank statements are Chiwele's, first thing on Monday. The tick "Writes the bank statements" on the person;
+   until someone has it, the reviewers of the commercial part. Only they and the administrator have From the bank */
+function finStmt(db, u) { return !!u.admin || !!u.stmt || (!finAnyTick(db, 'stmt') && u.role === 'accountant' && finRevParts(u).indexOf('C') >= 0); }
+function finBankGo(db, u) { return !!u.admin || !!u.bankGo || finStmt(db, u) || (!finAnyTick(db, 'bankGo') && u.role === 'director'); }
 function finTransfers(db, u) { return !!u.admin || !!u.transfers; }
 function finByTransfer(db, q) { return q.pay === 'bank' && finAnyTick(db, 'transfers'); }
 /* beta 1.26 (Elisabeth, 14/12): a request can be paid with more vouchers, half at the start of the month and half at the end.
@@ -403,7 +406,18 @@ var FIN_ANSWERED = [
   ['answered in beta 1.31', '', 'make it easy for the person reviweing', '2026-12-15T11:00:00.000Z', '2026-12-15T13:00:00.000Z'],
   ['answered in beta 1.31', '', 'This i very uggly', '2026-12-15T11:00:00.000Z', '2026-12-15T13:00:00.000Z'],
   ['answered in beta 1.31', '', 'dobbiamo aggiungere', '2026-12-09T18:00:00.000Z', '2026-12-09T19:30:00.000Z'],
-  ['answered in beta 1.31', '', 'a forse anche', '2026-12-09T18:00:00.000Z', '2026-12-09T19:30:00.000Z']
+  ['answered in beta 1.31', '', 'a forse anche', '2026-12-09T18:00:00.000Z', '2026-12-09T19:30:00.000Z'],
+  ['answered in beta 1.32', '', 'take a way the tab', '2026-12-16T07:00:00.000Z', '2026-12-16T09:00:00.000Z'],
+  ['answered in beta 1.32', '', 'In the overview part of the approval profile', '2026-12-16T07:00:00.000Z', '2026-12-16T09:00:00.000Z'],
+  ['answered in beta 1.32', '', 'Change the brown colour', '2026-12-16T07:00:00.000Z', '2026-12-16T09:00:00.000Z'],
+  ['answered in beta 1.32', '', 'take away the tab from the bank to stefano', '2026-12-16T07:00:00.000Z', '2026-12-16T09:00:00.000Z'],
+  ['answered in beta 1.32', '', 'When i click on the name', '2026-12-16T07:00:00.000Z', '2026-12-16T09:00:00.000Z'],
+  ['answered in beta 1.32', '', 'recipts should be for elisa', '2026-12-16T07:00:00.000Z', '2026-12-16T09:00:00.000Z'],
+  ['answered in beta 1.32', '', 'the receipts, should be available', '2026-12-16T07:00:00.000Z', '2026-12-16T09:00:00.000Z'],
+  ['answered in beta 1.32', '', 'When you print a requisition', '2026-12-16T07:00:00.000Z', '2026-12-16T09:00:00.000Z'],
+  ['answered in beta 1.32', '', 'The receipts tab should be a repostoiry', '2026-12-16T07:00:00.000Z', '2026-12-16T09:00:00.000Z'],
+  ['answered in beta 1.32', '', 'The receipt option should only be available', '2026-12-16T07:00:00.000Z', '2026-12-16T09:00:00.000Z'],
+  ['answered in beta 1.32', '', 'you have the process wrong', '2026-12-16T07:00:00.000Z', '2026-12-16T09:00:00.000Z']
 ];
 function finAnswer(db, nowIso) {
   var out = [], cs = db.comments || [], i, j;
@@ -656,7 +670,7 @@ function finApply(db, u, op, nowIso, store, info) {
        the accountants keep the balances read on the bank statements */
     if (d.kind !== 'cash' && d.kind !== 'bank' && u.role !== 'director' && !u.admin) return fail('role');
     /* beta 1.26 (Elisabeth, 14/12): Gloria tells the balances, Mulenga and Chiwele write them */
-    if ((d.kind === 'cash' || d.kind === 'bank') && !finPays(u) && u.role !== 'director' && !u.admin) return fail('role');
+    if ((d.kind === 'cash' || d.kind === 'bank') && !finStmt(db, u)) return fail('role');
     /* two numbers for each week: the money expected, and the money received with its date */
     /* the money comes in the first, the second and the last week of the month: an indicative amount for each */
     if (d.kind === 'indicative') {
@@ -751,7 +765,7 @@ function finApply(db, u, op, nowIso, store, info) {
       var others = 0; for (var i = 0; i < db.users.length; i++) if (db.users[i] !== x && db.users[i].admin && db.users[i].active !== false) others++;
       if (!others) return fail('last_admin');
     }
-    x.name = nm; x.title = finText(d.title, 40); x.role = d.role; x.sections = (d.sections || []).map(String); x.reviews = (d.reviews || []).map(String).filter(function (p) { return p === 'S' || p === 'C' || p === 'E'; }); x.admin = !!d.admin; x.bankGo = !!d.bankGo; x.transfers = !!d.transfers; x.revBy = x.role === 'head' && ['S', 'C', 'E'].indexOf(d.revBy) >= 0 ? d.revBy : ''; x.active = d.active !== false && !d.deleted; if (d.deleted) x.deleted = true; else delete x.deleted;
+    x.name = nm; x.title = finText(d.title, 40); x.role = d.role; x.sections = (d.sections || []).map(String); x.reviews = (d.reviews || []).map(String).filter(function (p) { return p === 'S' || p === 'C' || p === 'E'; }); x.admin = !!d.admin; x.bankGo = !!d.bankGo; x.stmt = !!d.stmt; x.transfers = !!d.transfers; x.revBy = x.role === 'head' && ['S', 'C', 'E'].indexOf(d.revBy) >= 0 ? d.revBy : ''; x.active = d.active !== false && !d.deleted; if (d.deleted) x.deleted = true; else delete x.deleted;
     if (d.salt && d.cred) { x.salt = String(d.salt); x.cred = String(d.cred); x.fails = 0; x.lockUntil = ''; }
     /* the departments sent straight to a reviewer: one reviewer for each department, so a department ticked here leaves the others */
     var rd = []; (d.revDepts || []).slice(0, 80).forEach(function (c) { c = String(c); if (/^[A-Z]{3}$/.test(c) && rd.indexOf(c) < 0) rd.push(c); });
@@ -1259,6 +1273,8 @@ function finApply(db, u, op, nowIso, store, info) {
     /* given out with a voucher: no more than its part */
     var pv = d.v ? finFind(db.vouchers || [], d.v) : null;
     if (d.v && (!pv || pv.cancelled || !(pv.lines || []).some(function (l) { return l.id === r.id; }))) return fail('id');
+    /* beta 1.32 (Elisabeth, 16/12): on a voucher, cash is given out once the voucher is final and its money is out of the bank */
+    if (pv && pkind === 'cash' && (pv.status === 'draft' || !pv.withdraw)) return fail('status');
     var pvLeft = pv ? Math.round(((pv.lines.filter(function (l) { return l.id === r.id; })[0] || {}).amount - finGivenOn(db, r, pv)) * 100) / 100 : rest;
     var pa = d.amount == null || d.amount === '' ? (close ? 0 : Math.min(rest, pvLeft)) : Math.round(Number(d.amount) * 100) / 100;
     if (!(pa >= 0) || (!(pa > 0) && !close)) return fail('amount');
