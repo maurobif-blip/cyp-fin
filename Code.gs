@@ -1346,6 +1346,8 @@ function finApply(db, u, op, nowIso, store, info) {
 /* ---- one call from a phone ---- */
 function finHandle(req, store) {
   if (!req || !store.key() || req.key !== store.key()) return { ok: false, error: 'key' };
+  /* beta 1.33: the database was copied to the script of the project's Google account; every phone learns the new address here and goes on there by itself */
+  var mv = store.moved ? store.moved() : ''; if (mv) return { ok: false, error: 'moved', url: mv };
   var db = store.load() || finNewDb(), now = store.now(), a = req.action, i;
   function pub() { var out = []; for (var k = 0; k < db.users.length; k++) out.push(finPublicUser(db.users[k])); return out; }
 
@@ -1532,6 +1534,7 @@ function store_(look) {
   var P = props_();
   return {
     key: function () { return P.getProperty('key') || ''; },
+    moved: function () { return P.getProperty('movedTo') || ''; },
     now: function () { return new Date().toISOString(); },
     load: function () { var t = Date.now(), id = P.getProperty('dbId'), db = id ? JSON.parse(DriveApp.getFileById(id).getBlob().getDataAsString('UTF-8')) : null; T_.load = Date.now() - t; LOADED_ = db; return db; },
     save: function (db, info) {
@@ -1560,9 +1563,12 @@ function doPost(e) {
   T_ = {}; LOADED_ = null;
   try {
     var req = JSON.parse(e.postData.contents); a = String(req.action || ''); n = (req.ops || []).length;
+    /* beta 1.33: a new script still waiting for the copy of the database answers busy; the phone keeps what it has to send */
+    if (props_().getProperty('busy')) return reply_({ ok: false, error: 'busy' });
     /* the sheets of the changes saved before: asked by the phone that made them, a few seconds after the reply */
     if (a === 'sheet') {
       if (!req.key || req.key !== props_().getProperty('key')) return reply_({ ok: false, error: 'key' });
+      if (props_().getProperty('movedTo')) return reply_({ ok: false, error: 'moved', url: props_().getProperty('movedTo') });
       lock = LockService.getScriptLock(); lock.waitLock(25000);
       return reply_({ ok: true, rows: flush_(store_()) });
     }
@@ -1612,7 +1618,7 @@ function setup() {
 /* Run after the deployment: writes the link for the staff in the sheet "link".
    First write here the web app URL (Deploy > Manage deployments, it ends with /exec) and the address of the app. */
 var WEB_APP_URL = '';
-var APP_URL = 'https://maurobif-blip.github.io/cyp-fin/';
+var APP_URL = 'https://cicetekeloyouthproject.github.io/cyp-fin/';
 function link() {
   if (!WEB_APP_URL) { Logger.log('Write the web app URL (it ends with /exec) in WEB_APP_URL, then run "link" again.'); return; }
   var code = Utilities.base64EncodeWebSafe(WEB_APP_URL + '|' + props_().getProperty('key')).replace(/=+$/, '');
@@ -1621,3 +1627,93 @@ function link() {
   sh.setColumnWidth(1, 900);
   Logger.log('Done. The link for the staff is in the sheet "link", cell A2.');
 }
+
+/* ---------- Moving the database to the project's Google account (beta 1.33) ----------
+   In the NEW script (account of the project):
+   1. Share the old folder "CYP FIN" (database file and folder "CYP FIN photos") with the new account, as viewer. Copy the old
+      spreadsheet into the new account (File > Make a copy) and write its ID in SHEET_ID at the top. Write below the IDs of the old
+      cyp-fin-database.json and of the old folder "CYP FIN photos".
+   2. Run copyPhotos, again until the log says all the photos are copied (Google stops a run after 6 minutes). Until copyDatabase has run,
+      this script answers every phone "busy": a phone keeps what it has to send and tries again.
+   3. Deploy > New deployment > Web app > Execute as: Me > Who has access: Anyone. Write the /exec in WEB_APP_URL.
+   4. In the OLD script write that /exec in moveTo and run it: from now on the old database does not change any more.
+   5. Here run copyDatabase: the last photos, then the database with the new IDs written in it, the key read from the sheet "link"
+      of the copied spreadsheet (nobody writes the key by hand), the links in the sheet "requests". Then counts here and in the old script:
+      the numbers must be the same. Then "link" and "nightOn".
+   moveBack, in the old script, sends the phones back there. */
+var OLD_DB_ID = 'PASTE-THE-ID-OF-THE-OLD-cyp-fin-database.json';
+var OLD_PHOTOS_ID = 'PASTE-THE-ID-OF-THE-OLD-FOLDER-CYP-FIN-photos';
+var MOVE_MAP = 'cyp-fin-move-map.json';
+function keyFromLink_() {
+  var sh = book_().getSheetByName('link'), v = sh ? String(sh.getRange(2, 1).getValue() || '') : '', m = v.match(/[?&]db=([A-Za-z0-9_\-]+)/);
+  if (!m) return '';
+  var raw = m[1].replace(/-/g, '+').replace(/_/g, '/'); while (raw.length % 4) raw += '=';
+  var s = Utilities.newBlob(Utilities.base64Decode(raw)).getDataAsString(), i = s.lastIndexOf('|');
+  return i > 0 ? s.slice(i + 1) : '';
+}
+function swapIds_(x, map, seen) {
+  if (typeof x === 'string') { if (map[x]) { seen[x] = 1; return map[x]; } return x; }
+  if (Array.isArray(x)) { for (var i = 0; i < x.length; i++) x[i] = swapIds_(x[i], map, seen); return x; }
+  if (x && typeof x === 'object') { for (var k in x) if (Object.prototype.hasOwnProperty.call(x, k)) x[k] = swapIds_(x[k], map, seen); }
+  return x;
+}
+function moveReady_() {
+  if (!SHEET_ID) throw new Error('Write the ID of the copied spreadsheet in SHEET_ID first.');
+  if (/^PASTE/.test(OLD_DB_ID) || /^PASTE/.test(OLD_PHOTOS_ID)) throw new Error('Write OLD_DB_ID and OLD_PHOTOS_ID first.');
+  if (props_().getProperty('copyDone')) throw new Error('The database was already copied on ' + props_().getProperty('copyDone') + '. Nothing done.');
+}
+/* every photo of the old folder not copied yet; the map old ID -> new ID stays in a file next to the database. Returns how many are left */
+function photosPass_(t0) {
+  var dir = folder_(), mf = dir.getFilesByName(MOVE_MAP), mapFile = mf.hasNext() ? mf.next() : dir.createFile(MOVE_MAP, '{}', 'application/json');
+  var map = JSON.parse(mapFile.getBlob().getDataAsString('UTF-8')), it = DriveApp.getFolderById(OLD_PHOTOS_ID).getFiles(), into = photos_(), all = 0, left = 0;
+  while (it.hasNext()) {
+    var f = it.next(), id = f.getId(); all++;
+    if (map[id]) continue;
+    if (Date.now() - t0 > 270000) { left++; continue; }
+    map[id] = f.makeCopy(f.getName(), into).getId();
+  }
+  mapFile.setContent(JSON.stringify(map));
+  return { map: map, all: all, left: left };
+}
+function copyPhotos() {
+  moveReady_(); props_().setProperty('busy', '1');
+  var r = photosPass_(Date.now());
+  Logger.log(r.left ? 'Photos copied: ' + (r.all - r.left) + ' of ' + r.all + '. Run copyPhotos again.' : 'All the ' + r.all + ' photos are copied. Next: deploy this script, moveTo in the old one, then copyDatabase here.');
+}
+function copyDatabase() {
+  moveReady_(); var P = props_(), t0 = Date.now();
+  var key = keyFromLink_(); if (!key) throw new Error('The sheet "link" of the copied spreadsheet has no link: copy the old spreadsheet again.');
+  var r = photosPass_(t0); if (r.left) { Logger.log('Photos still to copy: ' + r.left + '. Run copyDatabase again.'); return; }
+  var dir = folder_(), text = DriveApp.getFileById(OLD_DB_ID).getBlob().getDataAsString('UTF-8'), db = JSON.parse(text), seen = {};
+  swapIds_(db, r.map, seen);
+  var out = JSON.stringify(db), id2 = P.getProperty('dbId');
+  if (id2) DriveApp.getFileById(id2).setContent(out); else P.setProperty('dbId', dir.createFile(DB_FILE, out, 'application/json').getId());
+  dir.createFile('cyp-fin-as-copied-' + Utilities.formatDate(new Date(), 'Africa/Lusaka', 'yyyy-MM-dd-HHmm') + '.json', text, 'application/json');
+  /* the links to the photos in the copied sheet "requests" */
+  var sh = book_().getSheetByName('requests'), n = 0;
+  if (sh && sh.getLastRow() > 1) {
+    var rg = sh.getRange(2, 1, sh.getLastRow() - 1, sh.getLastColumn()), v = rg.getValues();
+    for (var a = 0; a < v.length; a++) for (var c = 0; c < v[a].length; c++) { var s = String(v[a][c]), m = s.match(/\/file\/d\/([A-Za-z0-9_\-]+)\//); if (m && r.map[m[1]]) { v[a][c] = s.replace(m[1], r.map[m[1]]); n++; } }
+    if (n) rg.setValues(v);
+  }
+  P.setProperty('key', key); P.setProperty('copyDone', new Date().toISOString()); P.deleteProperty('busy');
+  Logger.log('Copied. Photos ' + Object.keys(r.map).length + ' (named in the database: ' + Object.keys(seen).length + '), links changed in the sheet: ' + n + '. Database ' + Math.round(out.length / 1024) + ' KB. Now run counts here and in the old script.');
+  return counts();
+}
+/* the same counts on the old script and on the new one, to compare before moveTo */
+function counts() {
+  var id = props_().getProperty('dbId'), db = id ? JSON.parse(DriveApp.getFileById(id).getBlob().getDataAsString('UTF-8')) : {}, out = { rev: db.rev };
+  for (var k in db) if (Array.isArray(db[k])) out[k] = db[k].length;
+  Logger.log(JSON.stringify(out)); return out;
+}
+function nightOn() {
+  ScriptApp.getProjectTriggers().forEach(function (g) { if (g.getHandlerFunction() === 'backupNight') ScriptApp.deleteTrigger(g); });
+  ScriptApp.newTrigger('backupNight').timeBased().everyDays(1).atHour(2).inTimezone('Africa/Lusaka').create();
+  Logger.log('Night backup on, every night at about 2 (Ndola time).');
+}
+function moveTo() {
+  var NEW_URL = 'PASTE-THE-NEW-EXEC-URL';
+  if (!/^https:\/\/script\.google\.com\/(macros|a\/macros\/[A-Za-z0-9.-]+)\/s\/[A-Za-z0-9_-]+\/exec$/.test(NEW_URL)) throw new Error('Write the /exec address of the new web app in moveTo first.');
+  props_().setProperty('movedTo', NEW_URL); Logger.log('Phones are now sent to ' + NEW_URL + '. Keep this script deployed until every phone has opened the app once.');
+}
+function moveBack() { props_().deleteProperty('movedTo'); Logger.log('Phones stay on this script again.'); }
