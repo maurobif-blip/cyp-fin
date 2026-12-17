@@ -1346,6 +1346,8 @@ function finApply(db, u, op, nowIso, store, info) {
 /* ---- one call from a phone ---- */
 function finHandle(req, store) {
   if (!req || !store.key() || req.key !== store.key()) return { ok: false, error: 'key' };
+  /* beta 1.33: the database was copied to the script of the project's Google account; every phone learns the new address here and goes on there by itself */
+  var mv = store.moved ? store.moved() : ''; if (mv) return { ok: false, error: 'moved', url: mv };
   var db = store.load() || finNewDb(), now = store.now(), a = req.action, i;
   function pub() { var out = []; for (var k = 0; k < db.users.length; k++) out.push(finPublicUser(db.users[k])); return out; }
 
